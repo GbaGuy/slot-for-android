@@ -311,8 +311,9 @@ internal object RomLibrary {
         if (title.isEmpty()) return null
         val uriText = fileUri.toString()
         // A DS or 3DS game: another app plays it, only its game code is read.
-        // A .zip in a Dreamcast or N64 folder is that system's, whole.
-        val external = (if (extension == "zip") Systems.externalForFolder(folder) else null)
+        // A .zip in a Dreamcast or N64 folder is that system's, whole; a .chd
+        // is a Dreamcast disc unless it sits in the PSP folder.
+        val external = (if (extension == "zip" || extension == "chd") Systems.externalForFolder(folder) else null)
             ?: Systems.platformFor(extension)?.takeIf { it in Systems.EXTERNAL_PLATFORMS }
         if (external != null) {
             val same = old != null && old.optLong("size", -1) == size && old.optLong("modified", -1) == modified
