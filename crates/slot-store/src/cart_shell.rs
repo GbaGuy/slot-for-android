@@ -43,10 +43,12 @@ pub enum Outline {
     /// The Neo Geo AES cart and the HuCard (3.2.0).
     NeoGeo,
     Pce,
+    /// The Nintendo 3DS game card (tools/n3ds-mould).
+    N3ds,
 }
 
 impl Outline {
-    pub const NAMES: [(Outline, &'static str); 29] = [
+    pub const NAMES: [(Outline, &'static str); 30] = [
         (Outline::Auto, "auto"),
         (Outline::Notched, "notched"),
         (Outline::Rounded, "rounded"),
@@ -76,6 +78,7 @@ impl Outline {
         (Outline::Pico8, "pico8"),
         (Outline::NeoGeo, "neogeo"),
         (Outline::Pce, "pce"),
+        (Outline::N3ds, "n3ds"),
     ];
 
     pub fn name(self) -> &'static str {
@@ -112,6 +115,7 @@ impl Outline {
             Outline::Pico8 => Some(Platform::Pico8),
             Outline::NeoGeo => Some(Platform::NeoGeo),
             Outline::Pce => Some(Platform::Pce),
+            Outline::N3ds => Some(Platform::N3ds),
         }
     }
 }

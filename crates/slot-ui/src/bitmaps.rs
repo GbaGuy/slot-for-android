@@ -340,6 +340,8 @@ pub fn home_slot_family(cart: &slot_store::Cart) -> Option<usize> {
         // 3.2.0: the Neo Geo AES's black bar and the PC Engine's white one.
         M::NeoGeo => 15,
         M::Pce => 16,
+        // The 3DS card seats in the GBA / Game Boy bar.
+        M::N3ds => return None,
     })
 }
 

@@ -40,6 +40,7 @@ impl HomeMould {
             HomeMould::Pico8 => Platform::Pico8,
             HomeMould::NeoGeo => Platform::NeoGeo,
             HomeMould::Pce => Platform::Pce,
+            HomeMould::N3ds => Platform::N3ds,
         }
     }
 
@@ -67,7 +68,8 @@ impl HomeMould {
             Platform::Pico8 => Some(HomeMould::Pico8),
             Platform::NeoGeo => Some(HomeMould::NeoGeo),
             Platform::Pce => Some(HomeMould::Pce),
-            Platform::Gba | Platform::Gb | Platform::Gbc | Platform::Nds | Platform::N3ds | Platform::Dc | Platform::N64 | Platform::Psp | Platform::Apps => None,
+            Platform::N3ds => Some(HomeMould::N3ds),
+            Platform::Gba | Platform::Gb | Platform::Gbc | Platform::Nds | Platform::Dc | Platform::N64 | Platform::Psp | Platform::Apps => None,
         }
     }
 
@@ -99,6 +101,7 @@ impl HomeMould {
             HomeMould::Pico8 => Outline::Pico8,
             HomeMould::NeoGeo => Outline::NeoGeo,
             HomeMould::Pce => Outline::Pce,
+            HomeMould::N3ds => Outline::N3ds,
         }
     }
 
@@ -246,7 +249,8 @@ pub fn home_shell(platform: Platform, stem: &str, region: &str, maker: &str) -> 
         Platform::Pico8 => HomeSystem::Pico8,
         Platform::NeoGeo => HomeSystem::NeoGeo,
         Platform::Pce => HomeSystem::Pce,
-        Platform::Gba | Platform::Gb | Platform::Gbc | Platform::Nds | Platform::N3ds | Platform::Dc | Platform::N64 | Platform::Psp | Platform::Apps => return None,
+        Platform::N3ds => HomeSystem::N3ds,
+        Platform::Gba | Platform::Gb | Platform::Gbc | Platform::Nds | Platform::Dc | Platform::N64 | Platform::Psp | Platform::Apps => return None,
     };
     let (mould, colour, glitter) = home_pick(system, stem, region, maker);
     // Every Pokemon mini cart is clear plastic, its cap frosted.
