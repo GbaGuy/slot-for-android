@@ -5763,6 +5763,11 @@ impl Engine {
                                 .unwrap_or_else(|| Core::primary_for(cart.platform));
                             *EXTERNAL_LAUNCH.lock().unwrap_or_else(|e| e.into_inner()) =
                                 Some(format!("{}\n{}\n{}", core.as_str(), cart.code, uri));
+                            // It goes in as a cart does: the click, and onto Recents.
+                            CART_SFX.lock().unwrap_or_else(|e| e.into_inner()).push_back(CART_INSERT_SFX);
+                            if cart.platform != Platform::Apps {
+                                self.record_recent();
+                            }
                             return;
                         }
                         96 if !self.inserted && !self.shelves[self.active].carts.is_empty() => {

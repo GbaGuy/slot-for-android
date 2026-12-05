@@ -1455,7 +1455,10 @@ class MainActivity : Activity() {
     private fun pollLaunch() {
         drainPendingSaveFlush()
         // A DS, 3DS or Apps cart: its own app plays it.
-        nativePollExternalLaunch()?.let { ExternalLaunch.start(this, it) }
+        nativePollExternalLaunch()?.let {
+            vibrator?.vibrate(VibrationEffect.createOneShot(40L, VibrationEffect.DEFAULT_AMPLITUDE))
+            ExternalLaunch.start(this, it)
+        }
         val request = nativePollLaunchUri()
         if (request != null) {
             raLaunchPending = true

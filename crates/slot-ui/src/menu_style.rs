@@ -78,6 +78,12 @@ impl MenuPalette {
             // Engine's white one on its ivory.
             15 => ([36, 36, 38], [70, 70, 74], [51, 50, 54]),       // Neo Geo
             16 => ([226, 223, 214], [244, 242, 236], [242, 226, 202]), // PC Engine
+            // The systems other apps play: their bar's plastic (tools/console-moulds/bars.py).
+            17 => ([186, 188, 194], [214, 216, 222], [214, 222, 236]), // DS, silver
+            18 => ([46, 48, 56], [78, 80, 90], [206, 222, 236]),       // 3DS, cosmos black
+            19 => ([60, 60, 66], [92, 92, 98], [222, 214, 200]),       // Nintendo 64, charcoal
+            20 => ([24, 24, 28], [58, 58, 64], [212, 214, 226]),       // PSP, piano black
+            21 => ([226, 226, 222], [244, 244, 240], [236, 222, 196]), // Dreamcast, white
             _ => ([74, 80, 152], [108, 114, 184], [196, 198, 228]), // Game Boy Advance
         };
         let ink = crate::bitmaps::console_slot_takes_dark_ink(family, 0).then_some(DARK_INK);
