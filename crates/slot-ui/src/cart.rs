@@ -114,11 +114,11 @@ pub fn body_of(cart: &Cart) -> Body {
 pub fn platform_body(platform: Platform) -> Body {
     match platform {
         // The systems other apps play take the GBA cart's plain shape.
-        Platform::Gba | Platform::Nds | Platform::Dc | Platform::N64 | Platform::Psp | Platform::Apps => Body::Gba,
+        Platform::Gba | Platform::Apps => Body::Gba,
         Platform::Gb | Platform::Gbc => Body::Gb(GbShell::Notched),
         Platform::Nes | Platform::Snes | Platform::Md | Platform::Sms | Platform::Gg
         | Platform::Ngp | Platform::Ws | Platform::Lynx | Platform::Pokemini | Platform::Pico8
-        | Platform::NeoGeo | Platform::Pce | Platform::N3ds => {
+        | Platform::NeoGeo | Platform::Pce | Platform::N3ds | Platform::Nds | Platform::Dc | Platform::N64 | Platform::Psp => {
             Body::Home(HomeMould::default_for(platform).unwrap_or(HomeMould::Nes))
         }
     }

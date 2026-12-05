@@ -341,7 +341,7 @@ pub fn home_slot_family(cart: &slot_store::Cart) -> Option<usize> {
         M::NeoGeo => 15,
         M::Pce => 16,
         // The 3DS card seats in the GBA / Game Boy bar.
-        M::N3ds => return None,
+        M::N3ds | M::Nds | M::N64 | M::Umd | M::DcCase => return None,
     })
 }
 

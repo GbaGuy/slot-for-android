@@ -41,6 +41,10 @@ impl HomeMould {
             HomeMould::NeoGeo => Platform::NeoGeo,
             HomeMould::Pce => Platform::Pce,
             HomeMould::N3ds => Platform::N3ds,
+            HomeMould::Nds => Platform::Nds,
+            HomeMould::N64 => Platform::N64,
+            HomeMould::Umd => Platform::Psp,
+            HomeMould::DcCase => Platform::Dc,
         }
     }
 
@@ -69,7 +73,11 @@ impl HomeMould {
             Platform::NeoGeo => Some(HomeMould::NeoGeo),
             Platform::Pce => Some(HomeMould::Pce),
             Platform::N3ds => Some(HomeMould::N3ds),
-            Platform::Gba | Platform::Gb | Platform::Gbc | Platform::Nds | Platform::Dc | Platform::N64 | Platform::Psp | Platform::Apps => None,
+            Platform::Nds => Some(HomeMould::Nds),
+            Platform::N64 => Some(HomeMould::N64),
+            Platform::Psp => Some(HomeMould::Umd),
+            Platform::Dc => Some(HomeMould::DcCase),
+            Platform::Gba | Platform::Gb | Platform::Gbc | Platform::Apps => None,
         }
     }
 
@@ -102,6 +110,10 @@ impl HomeMould {
             HomeMould::NeoGeo => Outline::NeoGeo,
             HomeMould::Pce => Outline::Pce,
             HomeMould::N3ds => Outline::N3ds,
+            HomeMould::Nds => Outline::Nds,
+            HomeMould::N64 => Outline::N64,
+            HomeMould::Umd => Outline::Umd,
+            HomeMould::DcCase => Outline::DcCase,
         }
     }
 
@@ -250,7 +262,11 @@ pub fn home_shell(platform: Platform, stem: &str, region: &str, maker: &str) -> 
         Platform::NeoGeo => HomeSystem::NeoGeo,
         Platform::Pce => HomeSystem::Pce,
         Platform::N3ds => HomeSystem::N3ds,
-        Platform::Gba | Platform::Gb | Platform::Gbc | Platform::Nds | Platform::Dc | Platform::N64 | Platform::Psp | Platform::Apps => return None,
+        Platform::Nds => HomeSystem::Nds,
+        Platform::N64 => HomeSystem::N64,
+        Platform::Psp => HomeSystem::Psp,
+        Platform::Dc => HomeSystem::Dc,
+        Platform::Gba | Platform::Gb | Platform::Gbc | Platform::Apps => return None,
     };
     let (mould, colour, glitter) = home_pick(system, stem, region, maker);
     // Every Pokemon mini cart is clear plastic, its cap frosted.

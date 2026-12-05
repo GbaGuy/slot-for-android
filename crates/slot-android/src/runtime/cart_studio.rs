@@ -271,7 +271,11 @@ fn outlines(platform: Platform) -> Vec<(&'static str, Outline)> {
         Platform::NeoGeo => &[("Neo Geo", Outline::NeoGeo)][..],
         Platform::Pce => &[("HuCard", Outline::Pce)][..],
         Platform::N3ds => &[("3DS", Outline::N3ds)][..],
-        Platform::Gba | Platform::Nds | Platform::Dc | Platform::N64 | Platform::Psp | Platform::Apps => &[][..],
+        Platform::Nds => &[("DS", Outline::Nds)][..],
+        Platform::N64 => &[("Nintendo 64", Outline::N64)][..],
+        Platform::Psp => &[("UMD", Outline::Umd)][..],
+        Platform::Dc => &[("Jewel case", Outline::DcCase)][..],
+        Platform::Gba | Platform::Apps => &[][..],
     });
     out
 }

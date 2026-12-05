@@ -125,11 +125,11 @@ pub fn shell_for(cart: &Cart) -> Shell {
     }
     match cart.platform {
         Platform::Gba => gba_shell_for(&cart.code),
-        Platform::Nds | Platform::Dc | Platform::N64 | Platform::Psp | Platform::Apps => DEFAULT_SHELL,
+        Platform::Apps => DEFAULT_SHELL,
         Platform::Gb | Platform::Gbc => gb_shell_for(&cart.rom),
         Platform::Nes | Platform::Snes | Platform::Md | Platform::Sms | Platform::Gg
         | Platform::Ngp | Platform::Ws | Platform::Lynx | Platform::Pokemini | Platform::Pico8
-        | Platform::NeoGeo | Platform::Pce | Platform::N3ds => crate::home::home_mould_of(cart)
+        | Platform::NeoGeo | Platform::Pce | Platform::N3ds | Platform::Nds | Platform::Dc | Platform::N64 | Platform::Psp => crate::home::home_mould_of(cart)
             .map_or(DEFAULT_SHELL, |m| shell(m.art().colour, Finish::Solid)),
     }
 }
