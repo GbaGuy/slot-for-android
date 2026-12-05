@@ -5980,7 +5980,8 @@ impl Engine {
         let paths = PATHS.lock().unwrap_or_else(|e| e.into_inner()).clone();
         if let Some((storage, library)) = paths {
             let core_file = library.join(format!("lib{}_libretro.so", core.as_str()));
-            if !core_file.is_file() {
+            // An app chip (FullDex, DraStic...) has no libretro file here.
+            if !core.external() && !core_file.is_file() {
                 set_message(format!("{} isn't installed.", core.text()));
             } else if core == Core::Pico8 && !crate::pico8::installed(&storage) {
                 set_message(crate::pico8::MISSING.to_string());
@@ -7409,7 +7410,7 @@ impl Engine {
         let core=if self.default_cores[at]==Core::primary_for(platform) {
             Core::alternate_for(platform)
         } else { Core::primary_for(platform) };
-        if !library.join(format!("lib{}_libretro.so", core.as_str())).is_file() {
+        if !core.external() && !library.join(format!("lib{}_libretro.so", core.as_str())).is_file() {
             set_message(format!("{} isn't installed.", core.text()));
             return;
         }

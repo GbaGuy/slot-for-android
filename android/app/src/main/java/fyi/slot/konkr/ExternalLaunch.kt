@@ -41,18 +41,20 @@ internal object ExternalLaunch {
         "mupen64plus" to "Mupen64Plus FZ", "ppsspp" to "PPSSPP")
 
     /** The game code FullDex starts a game by: a DS cart's header code
-     *  (0x0C, "IRBO"), a 3DS cart's title id (NCSD 0x108, 16 hex digits). */
+     *  (0x0C, "IRBO"), a 3DS cart's product code (its first partition's
+     *  NCCH header, "CTR-P-ECLA" at 0x1150: "ECLA"), as FullDex's --game takes. */
     fun gameCode(platform: String, header: ByteArray): String = when (platform) {
-        Systems.NDS -> if (header.size >= 0x10) String(header, 0x0C, 4, Charsets.US_ASCII)
-            .takeIf { code -> code.all { it in 'A'..'Z' || it in '0'..'9' } } ?: "" else ""
-        Systems.N3DS -> if (header.size >= 0x110 && String(header, 0x100, 4, Charsets.US_ASCII) == "NCSD")
-            (7 downTo 0).joinToString("") { "%02X".format(Locale.ROOT, header[0x108 + it].toInt() and 0xff) }
+        Systems.NDS -> if (header.size >= 0x10) code4(String(header, 0x0C, 4, Charsets.US_ASCII)) else ""
+        Systems.N3DS -> if (header.size >= 0x1160 && String(header, 0x100, 4, Charsets.US_ASCII) == "NCSD" &&
+            String(header, 0x1150, 6, Charsets.US_ASCII) == "CTR-P-") code4(String(header, 0x1156, 4, Charsets.US_ASCII))
         else ""
         else -> ""
     }
 
+    private fun code4(code: String) = code.takeIf { c -> c.all { it in 'A'..'Z' || it in '0'..'9' } } ?: ""
+
     /** Header bytes gameCode needs. */
-    const val HEADER_BYTES = 0x110
+    const val HEADER_BYTES = 0x1160
 
     /** The Apps shelf: every launcher app but slot. itself, its icon as
      *  the cart's label (Labels/<fnv of "apps/<package>">.png, as the native
