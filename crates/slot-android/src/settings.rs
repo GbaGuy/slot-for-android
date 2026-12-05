@@ -342,7 +342,7 @@ impl Bezel {
         match platform {
             Platform::Gb => &Self::GB,
             Platform::Gbc => &Self::GBC,
-            Platform::Gba => &Self::GBA,
+            Platform::Gba | Platform::Nds | Platform::N3ds | Platform::Apps => &Self::GBA,
             Platform::Nes => &Self::NES,
             Platform::Snes => &Self::SNES,
             Platform::Md => &Self::MD,
@@ -1418,7 +1418,7 @@ impl Settings {
     }
     pub fn shader_for(&self, platform: slot_store::Platform)->Shader {
         match platform {
-            slot_store::Platform::Gba=>self.shader_gba,
+            slot_store::Platform::Gba | slot_store::Platform::Nds | slot_store::Platform::N3ds | slot_store::Platform::Apps=>self.shader_gba,
             slot_store::Platform::Gbc=>self.shader_gbc,
             slot_store::Platform::Gb=>self.shader_gb,
             slot_store::Platform::Nes=>self.shader_nes,
@@ -1452,6 +1452,7 @@ impl Settings {
             slot_store::Platform::Pico8=>self.shader_pico8=shader,
             slot_store::Platform::NeoGeo=>self.shader_neogeo=shader,
             slot_store::Platform::Pce=>self.shader_pce=shader,
+            slot_store::Platform::Nds | slot_store::Platform::N3ds | slot_store::Platform::Apps=>{}
         }
     }
     /// The Shader row's key of a home console (47 NES, 48 SNES, 49 MD,
@@ -1537,7 +1538,9 @@ impl Settings {
             Ngp => BLENDING_NGP_KEY, Ws => BLENDING_WS_KEY,
             Lynx => BLENDING_LYNX_KEY, Pokemini => BLENDING_POKEMINI_KEY,
             Pico8 => BLENDING_PICO8_KEY,
-            NeoGeo => BLENDING_NEOGEO_KEY, Pce => BLENDING_PCE_KEY }
+            NeoGeo => BLENDING_NEOGEO_KEY, Pce => BLENDING_PCE_KEY,
+            // No row of their own: blending_platform finds GBA first.
+            Nds | N3ds | Apps => 60 }
     }
 
     /// The system a Frame Blending key belongs to.
@@ -1548,7 +1551,7 @@ impl Settings {
     pub(crate) fn blending_mut(&mut self, platform: slot_store::Platform) -> &mut Blending {
         use slot_store::Platform::*;
         match platform {
-            Gba => &mut self.blending_gba, Gbc => &mut self.blending_gbc, Gb => &mut self.blending_gb,
+            Gba | Nds | N3ds | Apps => &mut self.blending_gba, Gbc => &mut self.blending_gbc, Gb => &mut self.blending_gb,
             Nes => &mut self.blending_nes, Snes => &mut self.blending_snes, Md => &mut self.blending_md,
             Sms => &mut self.blending_sms, Gg => &mut self.blending_gg,
             Ngp => &mut self.blending_ngp, Ws => &mut self.blending_ws,
@@ -1610,7 +1613,7 @@ impl Settings {
     pub fn blending_for(&self, platform: slot_store::Platform) -> Blending {
         use slot_store::Platform::*;
         match platform {
-            Gba => self.blending_gba, Gbc => self.blending_gbc, Gb => self.blending_gb,
+            Gba | Nds | N3ds | Apps => self.blending_gba, Gbc => self.blending_gbc, Gb => self.blending_gb,
             Nes => self.blending_nes, Snes => self.blending_snes, Md => self.blending_md,
             Sms => self.blending_sms, Gg => self.blending_gg,
             Ngp => self.blending_ngp, Ws => self.blending_ws,
@@ -1644,7 +1647,7 @@ impl Settings {
     pub fn bezel_for(&self,platform:slot_store::Platform)->Bezel {
         match platform {
             // GBA's old ON is its classic Watomsk frame.
-            slot_store::Platform::Gba=>match self.bezel_gba {
+            slot_store::Platform::Gba | slot_store::Platform::Nds | slot_store::Platform::N3ds | slot_store::Platform::Apps=>match self.bezel_gba {
                 Bezel::Default=>Bezel::GbaClassic, bezel=>bezel,
             },
             slot_store::Platform::Gbc=>self.bezel_gbc,
@@ -1680,6 +1683,7 @@ impl Settings {
             slot_store::Platform::Pico8=>self.bezel_pico8=value,
             slot_store::Platform::NeoGeo=>self.bezel_neogeo=value,
             slot_store::Platform::Pce=>self.bezel_pce=value,
+            slot_store::Platform::Nds | slot_store::Platform::N3ds | slot_store::Platform::Apps=>{}
         }
     }
     /// The Bezel row's settings key for each system.
@@ -1695,6 +1699,7 @@ impl Settings {
             slot_store::Platform::Pico8=>BEZEL_PICO8_KEY,
             slot_store::Platform::NeoGeo=>BEZEL_NEOGEO_KEY,
             slot_store::Platform::Pce=>BEZEL_PCE_KEY,
+            slot_store::Platform::Nds | slot_store::Platform::N3ds | slot_store::Platform::Apps=>25,
         }
     }
     /// Once per handheld: a 3.0 system whose overlay would only have thin

@@ -123,10 +123,10 @@ class SystemsTest {
 
     @Test fun everySystemHasOneCompleteRow() {
         assertEquals(listOf("GBA", "GB", "GBC", "NES", "SNES", "MD", "SMS", "GG", "NGP", "WS", "LYNX", "POKEMINI", "PICO8",
-            "NEOGEO", "PCE"), Systems.PLATFORMS)
+            "NEOGEO", "PCE", "NDS", "N3DS", "APPS"), Systems.PLATFORMS)
         for (row in Systems.TABLE) {
             val p = row.platform
-            assertTrue(p, row.extensions.isNotEmpty() && row.folders.isNotEmpty() && row.romm.isNotEmpty())
+            assertTrue(p, p == Systems.APPS || row.extensions.isNotEmpty() && row.folders.isNotEmpty() && row.romm.isNotEmpty())
             assertEquals(p, 2, row.cores.size)
             for (core in row.cores) assertEquals(p, core, Systems.keyForFolder(Systems.folderForKey(core)))
             // A Neo Geo set's "zip" is the whole ZIP (RomSource.NeoGeoSet).
@@ -134,9 +134,10 @@ class SystemsTest {
             for (slug in row.romm) assertEquals("$p $slug", p, Romm.platformOf(slug))
             assertEquals(p, row.home, p in Systems.HOME_PLATFORMS)
             // PICO-8 has no RetroAchievements set (0).
-            assertTrue(p, (row.retroAchievements > 0 || p == Systems.PICO8) && row.screenScraper > 0)
+            assertTrue(p, (row.retroAchievements > 0 || p == Systems.PICO8 || p in Systems.EXTERNAL_PLATFORMS) && (row.screenScraper > 0 || p == Systems.APPS))
         }
-        assertEquals(Systems.TABLE.size, Systems.TABLE.map { it.retroAchievements }.toSet().size)
+        val emulated = Systems.TABLE.filter { it.platform !in Systems.EXTERNAL_PLATFORMS }
+        assertEquals(emulated.size, emulated.map { it.retroAchievements }.toSet().size)
         assertEquals(Systems.TABLE.size, Systems.TABLE.map { it.screenScraper }.toSet().size)
     }
 
@@ -169,20 +170,20 @@ class SystemsTest {
 
     @Test fun theTableKeepsTheSixSystemsAsTheyWere() {
         assertEquals(setOf("gba", "gb", "gbc", "nes", "fc", "unf", "unif", "sfc", "smc", "md", "gen", "smd", "bin",
-            "sms", "gg", "ngp", "ngc", "ngpc", "ws", "wsc", "lnx", "lyx", "min", "p8", "png", "neo", "pce", "sgx"),
+            "sms", "gg", "ngp", "ngc", "ngpc", "ws", "wsc", "lnx", "lyx", "min", "p8", "png", "neo", "pce", "sgx", "nds", "cci", "3ds", "cxi"),
             Systems.ROM_EXTENSIONS)
-        assertEquals(setOf("NES", "SNES", "MD", "SMS", "GG", "NGP", "WS", "LYNX", "POKEMINI", "PICO8", "NEOGEO", "PCE"),
+        assertEquals(setOf("NES", "SNES", "MD", "SMS", "GG", "NGP", "WS", "LYNX", "POKEMINI", "PICO8", "NEOGEO", "PCE", "NDS", "N3DS", "APPS"),
             Systems.HOME_PLATFORMS)
         assertEquals("GBA", Systems.platformFor("GBA"))
         assertEquals("GBC", Systems.platformFor("gbc"))
         assertEquals("MD", Systems.platformFor("bin"))
         assertEquals(mapOf("GB" to 4, "GBA" to 5, "GBC" to 6, "NES" to 7, "SNES" to 3, "MD" to 1,
             "SMS" to 11, "GG" to 15, "NGP" to 14, "WS" to 53, "LYNX" to 13, "POKEMINI" to 24, "PICO8" to null,
-            "NEOGEO" to 27, "PCE" to 8),
+            "NEOGEO" to 27, "PCE" to 8, "NDS" to null, "N3DS" to null, "APPS" to null),
             Systems.PLATFORMS.associateWith { Systems.retroAchievementsId(it) })
         assertEquals(mapOf("GB" to null, "GBA" to null, "GBC" to null, "NES" to 3, "SNES" to 4, "MD" to 1,
             "SMS" to 2, "GG" to 21, "NGP" to 25, "WS" to 45, "LYNX" to 28, "POKEMINI" to 211, "PICO8" to 234,
-            "NEOGEO" to 142, "PCE" to 31),
+            "NEOGEO" to 142, "PCE" to 31, "NDS" to 15, "N3DS" to 17, "APPS" to 0),
             Systems.PLATFORMS.associateWith { HomeCartLabels.systemId(it) })
         assertEquals("MD", Romm.platformOf("Sega-Mega-Drive"))
         assertEquals("GG", Romm.platformOf("gamegear"))

@@ -25,6 +25,11 @@ internal object Systems {
     const val PICO8 = "PICO8"
     const val NEOGEO = "NEOGEO"
     const val PCE = "PCE"
+    /** Played by other apps (Platform::external): FullDex, Azahar, the app itself. */
+    const val NDS = "NDS"
+    const val N3DS = "N3DS"
+    const val APPS = "APPS"
+    val EXTERNAL_PLATFORMS = setOf(NDS, N3DS, APPS)
 
     /** A Neo Geo game is a whole .zip set (FinalBurn Neo reads it by its
      *  name): "zip" is its cartridge extension, the scan's rom_ext. */
@@ -87,6 +92,10 @@ internal object Systems {
         SystemRow(NEOGEO, listOf("zip", "neo"), listOf("neogeo"), listOf("neogeoaes", "neogeomvs", "neo-geo", "neogeo"), 27, 142, listOf("fbneo", "geolith"), home = true),
         // PC Engine, TurboGrafx-16 and SuperGrafx on one shelf; a .sgx always on Beetle PCE.
         SystemRow(PCE, listOf("pce", "sgx"), listOf("pcengine", "tg16", "supergrafx"), listOf("turbografx16--1", "pc-engine", "pcengine", "tg16", "supergrafx"), 8, 31, listOf("mednafen_pce_fast", "mednafen_pce"), home = true),
+        // Other apps play these (ExternalLaunch): FullDex the DS, Azahar the 3DS; Apps are installed apps.
+        SystemRow(NDS, listOf("nds"), listOf("nds"), listOf("nds"), 0, 15, listOf("fulldex", "fulldex"), home = true),
+        SystemRow(N3DS, listOf("cci", "3ds", "cxi"), listOf("n3ds", "3ds"), listOf("3ds"), 0, 17, listOf("azahar", "fulldex"), home = true),
+        SystemRow(APPS, listOf(), listOf(), listOf(), 0, 0, listOf("app", "app"), home = true),
     )
 
     /** Every shelf key, in the native side's order. */
@@ -159,6 +168,9 @@ internal object Systems {
         "geolith" to "Geolith",
         "mednafen_pce_fast" to "Beetle PCE Fast",
         "mednafen_pce" to "Beetle PCE",
+        "fulldex" to "FullDex",
+        "azahar" to "Azahar",
+        "app" to "App",
     )
 
     val CORE_FOLDERS: Set<String> = FOLDERS.values.toSet()

@@ -30,16 +30,29 @@ pub enum Platform {
     NeoGeo,
     /// PC Engine, TurboGrafx-16 and SuperGrafx HuCards: one shelf.
     Pce,
+    /// Nintendo DS: played in FullDex, another app.
+    Nds,
+    /// Nintendo 3DS: played in Azahar (or FullDex), another app.
+    N3ds,
+    /// Installed Android apps: each one a cart that opens it.
+    Apps,
 }
 
 impl Platform {
-    pub const ALL: [Platform; 15] = [
+    pub const ALL: [Platform; 18] = [
         Platform::Gba, Platform::Gb, Platform::Gbc,
         Platform::Nes, Platform::Snes, Platform::Md,
         Platform::Sms, Platform::Gg, Platform::Ngp, Platform::Ws,
         Platform::Lynx, Platform::Pokemini, Platform::Pico8,
         Platform::NeoGeo, Platform::Pce,
+        Platform::Nds, Platform::N3ds, Platform::Apps,
     ];
+
+    /// A system another app plays: no libretro core, no save files of
+    /// slot.'s own, no RetroAchievements through slot.
+    pub fn external(self) -> bool {
+        matches!(self, Platform::Nds | Platform::N3ds | Platform::Apps)
+    }
 
     pub fn name(self) -> &'static str {
         self.system().name

@@ -218,7 +218,7 @@ fn colour_swan(shell: ShellChoice, entry: &RomEntry) -> ShellChoice {
 /// A cart's automatic shell, as the shelf gives it when Cart Studio names none.
 fn auto_shell(entry: &RomEntry, platform: Platform) -> Option<ShellChoice> {
     match platform {
-        Platform::Gba => None,
+        Platform::Gba | Platform::Nds | Platform::N3ds | Platform::Apps => None,
         // The region's mould, a publisher's, and the game's colour.
         Platform::Nes | Platform::Snes | Platform::Md | Platform::Sms | Platform::Gg
         | Platform::Ngp | Platform::Ws | Platform::Lynx | Platform::Pokemini | Platform::Pico8
@@ -370,7 +370,9 @@ pub fn load_shell_profiles(root: &std::path::Path, entries: &[RomEntry]) -> Vec<
 pub fn carts_by_platform(entries: &[RomEntry]) -> [Vec<Cart>; Platform::ALL.len()] {
     let mut groups: [Vec<Cart>; Platform::ALL.len()] = std::array::from_fn(|_| Vec::new());
     for entry in entries.iter().take(MAX_ROMS) {
-        if entry.title.trim().is_empty() || !entry.uri.starts_with("content://") {
+        // An Apps cart is its package (app://...), not a file.
+        if entry.title.trim().is_empty() || !(entry.uri.starts_with("content://")
+            || (entry.uri.starts_with("app://") && entry.platform.eq_ignore_ascii_case("APPS"))) {
             continue;
         }
         let Some(platform) = Platform::parse(&entry.platform) else { continue };

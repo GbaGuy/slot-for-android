@@ -154,6 +154,9 @@ enum Input {
 
 static INPUT: Mutex<VecDeque<Input>> = Mutex::new(VecDeque::new());
 static REQUEST: Mutex<Option<String>> = Mutex::new(None);
+/// A cart another app plays (Platform::external), waiting for Android:
+/// "core\ncode\nuri" (MainActivity.launchExternal). slot. stays on the shelf.
+static EXTERNAL_LAUNCH: Mutex<Option<String>> = Mutex::new(None);
 // The core the requested cart boots on, as its platform resolves it: Android
 // names the save folder from it before the ROM is opened.
 static LAUNCH_CORE: Mutex<Option<(String, Core)>> = Mutex::new(None);
@@ -5748,6 +5751,20 @@ impl Engine {
                                 .is_some_and(|(storage, _)| crate::pico8::installed(storage)) => {
                             set_message(crate::pico8::MISSING.to_string());
                         }
+                        // A DS, 3DS or Apps cart: handed to its app, the shelf stays.
+                        96 if !self.inserted && self.shelves[self.active].carts
+                            .get(self.shelves[self.active].index)
+                            .is_some_and(|cart| cart.platform.external()) => {
+                            let cart = &self.shelves[self.active].carts[self.shelves[self.active].index];
+                            let uri = cart.rom.to_string_lossy().into_owned();
+                            let core = PATHS.lock().unwrap_or_else(|e| e.into_inner()).as_ref()
+                                .map(|(storage, _)| core_selection::selected_for(storage, &uri, cart.platform))
+                                .filter(|core| core.external())
+                                .unwrap_or_else(|| Core::primary_for(cart.platform));
+                            *EXTERNAL_LAUNCH.lock().unwrap_or_else(|e| e.into_inner()) =
+                                Some(format!("{}\n{}\n{}", core.as_str(), cart.code, uri));
+                            return;
+                        }
                         96 if !self.inserted && !self.shelves[self.active].carts.is_empty() => {
                             self.load_selected_emulation();
                             self.inserted = true;
@@ -6902,6 +6919,8 @@ impl Engine {
         // is that whole screen too (issue #140, 2026-11-29).
         let fits=!video_mode::sizes_offered(platform,panel);
         match (platform,bezel) {
+            // Played by other apps: no Settings rows.
+            (Platform::Nds|Platform::N3ds|Platform::Apps,_)=>&[],
             (Platform::Snes|Platform::Md|Platform::Ws|Platform::Lynx,false) if fits=>&[124],
             (Platform::Snes|Platform::Md|Platform::Ws|Platform::Lynx,true) if fits=>&[124,90],
             // The Pokemon mini has no Shader: its LCD Filter is the core's
@@ -6951,6 +6970,8 @@ impl Engine {
         let bezel=video_mode::bezel_offered(platform,panel);
         let fits=!video_mode::sizes_offered(platform,panel);
         match (platform,bezel) {
+            // Played by other apps: no Settings rows.
+            (Platform::Nds|Platform::N3ds|Platform::Apps,_)=>&[],
             (Platform::Snes,false) if fits=>&[48],
             (Platform::Md,false) if fits=>&[49],
             (Platform::Snes,true) if fits=>&[48,45],
@@ -7225,6 +7246,8 @@ impl Engine {
         let fits=!video_mode::sizes_offered(platform,panel);
         let bezel=video_mode::bezel_offered(platform,panel);
         match (platform,fits,bezel) {
+            // Played by other apps: no Settings rows.
+            (Platform::Nds|Platform::N3ds|Platform::Apps,_,_)=>&[],
             (Platform::Gba,true,_)=>&[118,34,29],
             (Platform::Gba,false,false)=>&[118,120,34,29],
             (Platform::Gba,false,true)=>&[118,120,34,29,90],
@@ -7272,6 +7295,8 @@ impl Engine {
         let fits=!video_mode::sizes_offered(platform,panel);
         let bezel=video_mode::bezel_offered(platform,panel);
         match (platform,fits,bezel) {
+            // Played by other apps: no Settings rows.
+            (Platform::Nds|Platform::N3ds|Platform::Apps,_,_)=>&[],
             (Platform::Gba,true,_)=>&[29,0,22],
             (Platform::Gba,false,false)=>&[29,SCREEN_SIZE_KEY,0,22],
             (Platform::Gba,false,true)=>&[29,SCREEN_SIZE_KEY,0,22,25],

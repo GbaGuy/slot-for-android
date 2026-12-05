@@ -249,6 +249,15 @@ internal object RomLibrary {
         android.util.Log.i("SlotKonkr", "ROM scan: $directories folders, ${games.length()} carts, " +
             "headers read=$headersRead, reused=$headersReused" +
             (if (truncated) ", partial (limit reached; $kept earlier carts kept)" else ""))
+        // The Apps shelf: installed apps, listed fresh each scan.
+        try {
+            for (app in ExternalLaunch.appEntries(context)) {
+                if (games.length() >= MAX_ROMS) break
+                games.put(app)
+            }
+        } catch (error: Exception) {
+            android.util.Log.w("SlotKonkr", "Apps shelf not listed", error)
+        }
         val json = games.toString()
         android.util.Log.i("SlotKonkr", "ROM scan timings: listing/cache=${listedAt-started}ms, headers=${readAt-listedAt}ms, index=${android.os.SystemClock.elapsedRealtime()-readAt}ms")
         return ScanResult(json, games.length(), truncated)
@@ -301,6 +310,17 @@ internal object RomLibrary {
         val title = Systems.titleOf(name).trim().take(200)
         if (title.isEmpty()) return null
         val uriText = fileUri.toString()
+        // A DS or 3DS game: another app plays it, only its game code is read.
+        val external = Systems.platformFor(extension)?.takeIf { it in Systems.EXTERNAL_PLATFORMS }
+        if (external != null) {
+            val same = old != null && old.optLong("size", -1) == size && old.optLong("modified", -1) == modified
+            val code = if (same) old!!.optString("code")
+                else ExternalLaunch.gameCode(external, cartridgeHeader(context, fileUri, ExternalLaunch.HEADER_BYTES))
+            return ReadEntry(JSONObject()
+                .put("title", title).put("filename", name).put("platform", external)
+                .put("uri", uriText).put("code", code).put("color_only", false)
+                .put("size", size).put("modified", modified).put("home_battery", false), same)
+        }
         val reuse = old != null && canReuseHeader(
             old.optString("title"), old.optLong("size", -1),
             old.optLong("modified", -1), title, size, modified) &&
@@ -583,8 +603,8 @@ internal object RomLibrary {
         "gc", "gmaster", "gx4000", "intellivision", "j2me", "kodi", "laserdisc",
         "lcdgames", "lowresnx", "lutro", "macintosh", "mame", "mame-advmame",
         "megacd", "megacdjp", "megaduck", "mess", "model2", "model3", "moto", "msx", "msx1",
-        "msx2", "msxturbor", "mugen", "multivision", "n3ds", "n64", "n64dd", "naomi",
-        "naomi2", "naomigd", "nds", "neogeocd", "neogeocdjp", "ngage",
+        "msx2", "msxturbor", "mugen", "multivision", "n64", "n64dd", "naomi",
+        "naomi2", "naomigd", "neogeocd", "neogeocdjp", "ngage",
         "odyssey2", "openbor", "oric", "palm", "pc", "pc88", "pc98", "pcarcade",
         "pcenginecd", "pcfx", "plus4", "ports", "ps2", "ps3",
         "ps4", "psp", "psvita", "psx", "pv1000", "quake", "samcoupe", "saturn", "saturnjp",

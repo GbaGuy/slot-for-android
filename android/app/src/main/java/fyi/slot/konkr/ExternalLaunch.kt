@@ -1,0 +1,109 @@
+package fyi.slot.konkr
+
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.net.Uri
+import android.widget.Toast
+import org.json.JSONObject
+import java.io.File
+import java.util.Locale
+
+/**
+ * The carts other apps play (Platform::external): the DS (FullDex), the 3DS
+ * (Azahar, or FullDex) and the Apps shelf (installed apps). Inserting one
+ * hands it to that app; slot. stays on the shelf behind it.
+ */
+internal object ExternalLaunch {
+    private const val TAG = "SlotKonkr"
+    const val APP_SCHEME = "app://"
+
+    private const val FULLDEX = "io.github.mamesj.pokemonds"
+    private const val FULLDEX_ACTIVITY = "$FULLDEX.GameActivity"
+    private const val FULLDEX_GAME = "$FULLDEX.GAME"
+    private const val AZAHAR = "io.github.lime3ds.android"
+    private const val AZAHAR_ACTIVITY = "org.citra.citra_emu.activities.EmulationActivity"
+
+    /** The game code FullDex starts a game by: a DS cart's header code
+     *  (0x0C, "IRBO"), a 3DS cart's title id (NCSD 0x108, 16 hex digits). */
+    fun gameCode(platform: String, header: ByteArray): String = when (platform) {
+        Systems.NDS -> if (header.size >= 0x10) String(header, 0x0C, 4, Charsets.US_ASCII)
+            .takeIf { code -> code.all { it in 'A'..'Z' || it in '0'..'9' } } ?: "" else ""
+        Systems.N3DS -> if (header.size >= 0x110 && String(header, 0x100, 4, Charsets.US_ASCII) == "NCSD")
+            (7 downTo 0).joinToString("") { "%02X".format(Locale.ROOT, header[0x108 + it].toInt() and 0xff) }
+        else ""
+        else -> ""
+    }
+
+    /** Header bytes gameCode needs. */
+    const val HEADER_BYTES = 0x110
+
+    /** The Apps shelf: every launcher app but slot. itself, its icon as
+     *  the cart's label (Labels/<fnv of "apps/<package>">.png, as the native
+     *  side names a cart's label by its portable name). */
+    fun appEntries(context: Context): List<JSONObject> {
+        val pm = context.packageManager
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val labels = File(context.filesDir, "Labels").apply { mkdirs() }
+        return pm.queryIntentActivities(intent, 0)
+            .mapNotNull { it.activityInfo }
+            .filter { it.packageName != context.packageName }
+            .distinctBy { it.packageName }
+            .mapNotNull { info ->
+                val title = info.loadLabel(pm).toString().trim().take(200)
+                if (title.isEmpty()) return@mapNotNull null
+                val pkg = info.packageName
+                val label = File(labels, GameKeys.fnv("apps/" + pkg.lowercase(Locale.ROOT)) + ".png")
+                if (!label.exists()) try {
+                    val icon = info.loadIcon(pm)
+                    val bitmap = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888)
+                    icon.setBounds(0, 0, 256, 256)
+                    icon.draw(Canvas(bitmap))
+                    label.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    bitmap.recycle()
+                } catch (error: Exception) {
+                    android.util.Log.w(TAG, "App icon not saved: $pkg", error)
+                }
+                JSONObject()
+                    .put("title", title)
+                    .put("filename", pkg)
+                    .put("platform", Systems.APPS)
+                    .put("uri", APP_SCHEME + pkg)
+                    .put("code", "")
+                    .put("color_only", false)
+                    .put("home_battery", false)
+            }
+    }
+
+    /** A request from the native side, "core\ncode\nuri": starts its app. */
+    fun start(activity: Activity, request: String) {
+        val (core, code, uri) = request.split('\n', limit = 3).let {
+            if (it.size < 3) return else Triple(it[0], it[1], it[2])
+        }
+        val intent = when {
+            uri.startsWith(APP_SCHEME) ->
+                activity.packageManager.getLaunchIntentForPackage(uri.removePrefix(APP_SCHEME))
+            core == "fulldex" && code.isNotEmpty() -> Intent(Intent.ACTION_MAIN)
+                .setComponent(ComponentName(FULLDEX, FULLDEX_ACTIVITY))
+                .putExtra(FULLDEX_GAME, code)
+            // Azahar, or a DS game FullDex has no code for: the file itself.
+            core == "azahar" -> Intent(Intent.ACTION_VIEW, Uri.parse(uri))
+                .setComponent(ComponentName(AZAHAR, AZAHAR_ACTIVITY))
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            else -> Intent(Intent.ACTION_VIEW, Uri.parse(uri))
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        try {
+            if (intent == null) throw ActivityNotFoundException(uri)
+            activity.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (error: Exception) {
+            android.util.Log.w(TAG, "External launch failed: $core $uri", error)
+            val app = when (core) { "fulldex" -> "FullDex"; "azahar" -> "Azahar"; else -> "the app" }
+            Toast.makeText(activity, "Couldn't open $app", Toast.LENGTH_SHORT).show()
+        }
+    }
+}

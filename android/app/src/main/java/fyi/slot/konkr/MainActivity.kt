@@ -169,6 +169,7 @@ class MainActivity : Activity() {
     external fun nativeConfigure(dataDir: String, libraryDir: String,
         isRetroidPocketClassic: Boolean)
     external fun nativePollLaunchUri(): String?
+    external fun nativePollExternalLaunch(): String?
     external fun nativeLaunchWaiting(): Boolean
     external fun nativeGameReady(uri: String, path: String)
     external fun nativeGameError(uri: String, message: String)
@@ -1453,6 +1454,8 @@ class MainActivity : Activity() {
      *  frame (3.2 perf, launchSoon). Saves to copy go first, as before. */
     private fun pollLaunch() {
         drainPendingSaveFlush()
+        // A DS, 3DS or Apps cart: its own app plays it.
+        nativePollExternalLaunch()?.let { ExternalLaunch.start(this, it) }
         val request = nativePollLaunchUri()
         if (request != null) {
             raLaunchPending = true

@@ -38,6 +38,8 @@ fn pack(platform: Platform) -> &'static [u8] {
         // Neither NeoPop nor RACE applies cheats (retro_cheat_set does
         // nothing): no pack, so no game offers any.
         Platform::Ngp => &[],
+        // Played by other apps: no cheats through slot.
+        Platform::Nds | Platform::N3ds | Platform::Apps => &[],
         // Handy, Beetle Lynx, PokeMini and fake-08 apply none either.
         Platform::Lynx | Platform::Pokemini | Platform::Pico8 => &[],
         // PC Engine: Beetle PCE Fast's codes (Beetle PCE, the SuperGrafx
@@ -387,7 +389,7 @@ mod tests {
         assert!(pack(Platform::Lynx).is_empty() && pack(Platform::Pokemini).is_empty());
         for platform in Platform::ALL.into_iter()
             .filter(|p| !matches!(p, Platform::Ngp | Platform::Lynx | Platform::Pokemini | Platform::Pico8
-                | Platform::NeoGeo)) {
+                | Platform::NeoGeo) && !p.external()) {
             let mut text = String::new();
             flate2::read::ZlibDecoder::new(pack(platform)).read_to_string(&mut text).unwrap();
             assert!(text.starts_with("slot-cheats 1\n"), "{platform:?}");

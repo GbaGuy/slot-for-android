@@ -1114,6 +1114,8 @@ impl GameSession {
                 // The cart's rumble at RetroArch's level (left unset: 0, none).
                 core.set_option("pokemini_rumble_lv", "10");
             }
+            // Other apps: never loaded as a libretro core.
+            Core::FullDex | Core::Azahar | Core::App => {}
         }
         // The 3.0 systems' own options from Settings > Systems (sprite
         // limit, language, palettes, the Pokemon mini's LCD).

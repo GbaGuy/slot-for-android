@@ -97,7 +97,7 @@ fn android_names_each_core_folder_as_retroarch_does() {
 fn label_harvester_uses_the_same_screenscraper_ids() {
     let start = HARVEST_PY.find("SS_SYSTEM = {").expect("SS_SYSTEM");
     let line = &HARVEST_PY[start..start + HARVEST_PY[start..].find('}').expect("SS_SYSTEM's end")];
-    for system in &SYSTEMS {
+    for system in SYSTEMS.iter().filter(|s| !s.platform.external()) {
         let entry = format!("'{}': {}", system.dir, system.screenscraper);
         assert!(line.contains(&entry), "harvest.py SS_SYSTEM lacks {entry}");
     }
@@ -110,6 +110,8 @@ fn every_system_has_a_complete_row() {
         let p = system.platform;
         assert!(seen.insert(system.dir), "{p:?}: dir twice");
         assert_eq!(Platform::parse(system.dir), Some(p));
+        // Played by other apps: no emulator rows, controls or wallpaper.
+        if p.external() { continue; }
         assert!(!system.name.is_empty() && !system.extensions.is_empty(), "{p:?}");
         assert!(!system.folders.is_empty() && !system.romm.is_empty(), "{p:?}");
         // PICO-8 has no RetroAchievements set (0).

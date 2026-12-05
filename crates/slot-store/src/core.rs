@@ -43,16 +43,24 @@ pub enum Core {
     BeetlePceFast,
     /// Beetle PCE (Mednafen's pce): the SuperGrafx too.
     BeetlePce,
+    /// FullDex (mamesj/fulldex), another app: the DS and 3DS Pokemon
+    /// games, started by their game code. slot. runs no core for it.
+    FullDex,
+    /// Azahar, the 3DS emulator app: the cart's file is opened in it.
+    Azahar,
+    /// An installed Android app, on the Apps shelf: inserting opens it.
+    App,
 }
 
 impl Core {
-    pub const ALL: [Core; 23] = [
+    pub const ALL: [Core; 26] = [
         Core::Mgba, Core::Gpsp, Core::Gambatte,
         Core::Fceumm, Core::Nestopia, Core::Snes9x, Core::Bsnes,
         Core::GenesisPlusGx, Core::Picodrive,
         Core::Neopop, Core::Race, Core::Gearsystem, Core::Handy, Core::BeetleLynx,
         Core::BeetleCygne, Core::PokeMini, Core::PokeDaisy, Core::Fake08, Core::Pico8,
         Core::FbNeo, Core::Geolith, Core::BeetlePceFast, Core::BeetlePce,
+        Core::FullDex, Core::Azahar, Core::App,
     ];
 
     /// libretro's own core name: lib{as_str}_libretro.so, and the key
@@ -82,7 +90,16 @@ impl Core {
             Core::Geolith => "geolith",
             Core::BeetlePceFast => "mednafen_pce_fast",
             Core::BeetlePce => "mednafen_pce",
+            Core::FullDex => "fulldex",
+            Core::Azahar => "azahar",
+            Core::App => "app",
         }
+    }
+
+    /// Played by another Android app, not a libretro core slot. loads:
+    /// inserting the cart hands it to that app (ExternalLaunch.kt).
+    pub fn external(self) -> bool {
+        matches!(self, Core::FullDex | Core::Azahar | Core::App)
     }
 
     pub fn index(self) -> usize {
@@ -128,6 +145,9 @@ impl Core {
             Core::Geolith => "Geolith",
             Core::BeetlePceFast => "Beetle PCE Fast",
             Core::BeetlePce => "Beetle PCE",
+            Core::FullDex => "FullDex",
+            Core::Azahar => "Azahar",
+            Core::App => "App",
         }
     }
 
@@ -183,6 +203,10 @@ impl Core {
             | Core::Race | Core::Gearsystem | Core::BeetleLynx | Core::Pico8
             | Core::Geolith | Core::BeetlePce => 1,
             Core::PokeDaisy => 2,
+            // The DS and Apps boards hold one app in both sockets; on the
+            // 3DS board Azahar sits first and FullDex second.
+            Core::Azahar | Core::App => 0,
+            Core::FullDex => 1,
         }
     }
 
