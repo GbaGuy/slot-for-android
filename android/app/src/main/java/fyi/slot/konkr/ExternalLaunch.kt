@@ -69,13 +69,23 @@ internal object ExternalLaunch {
                 if (title.isEmpty()) return@mapNotNull null
                 val pkg = info.packageName
                 val label = File(labels, GameKeys.fnv("apps/" + pkg.lowercase(Locale.ROOT)) + ".png")
-                if (!label.exists()) try {
+                // v3: rounded icons on the tile's white; the square ones before it are drawn again.
+                val rounded = File(labels, GameKeys.fnv("apps/" + pkg.lowercase(Locale.ROOT)) + ".r3")
+                if (!label.exists() || !rounded.exists()) try {
                     val icon = info.loadIcon(pm)
                     val bitmap = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888)
                     icon.setBounds(0, 0, 256, 256)
-                    icon.draw(Canvas(bitmap))
+                    // Rounded as the App mould's well (36 of its 240).
+                    val canvas = Canvas(bitmap)
+                    // The corners in the tile's own white: the shelf backs a label square.
+                    canvas.drawColor(0xFFE8E8EC.toInt())
+                    canvas.clipPath(android.graphics.Path().apply {
+                        addRoundRect(0f, 0f, 256f, 256f, 38f, 38f, android.graphics.Path.Direction.CW)
+                    })
+                    icon.draw(canvas)
                     label.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
                     bitmap.recycle()
+                    rounded.createNewFile()
                 } catch (error: Exception) {
                     android.util.Log.w(TAG, "App icon not saved: $pkg", error)
                 }
