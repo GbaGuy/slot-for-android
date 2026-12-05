@@ -84,6 +84,7 @@ impl MenuPalette {
             19 => ([60, 60, 66], [92, 92, 98], [222, 214, 200]),       // Nintendo 64, charcoal
             20 => ([24, 24, 28], [58, 58, 64], [212, 214, 226]),       // PSP, piano black
             21 => ([226, 226, 222], [244, 244, 240], [236, 222, 196]), // Dreamcast, white
+            22 => ([232, 232, 236], [246, 246, 248], [214, 226, 240]), // Apps, white tile
             _ => ([74, 80, 152], [108, 114, 184], [196, 198, 228]), // Game Boy Advance
         };
         let ink = crate::bitmaps::console_slot_takes_dark_ink(family, 0).then_some(DARK_INK);

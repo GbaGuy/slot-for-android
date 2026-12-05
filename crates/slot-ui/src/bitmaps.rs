@@ -222,7 +222,7 @@ pub fn slot_front_light() -> &'static [u8] {
 /// Neo Geo Pocket, 8 WonderSwan, 9 WonderSwan Color, 10 Game Gear, 11
 /// Master System, 12 Lynx, 13 Pokémon mini, 14 PICO-8; 3.2.0: 15 Neo
 /// Geo, 16 PC Engine; the systems other apps play (tools/console-moulds/bars.py):
-/// 17 DS, 18 3DS, 19 N64, 20 PSP, 21 Dreamcast) in a bar theme: 0
+/// 17 DS, 18 3DS, 19 N64, 20 PSP, 21 Dreamcast, 22 Apps) in a bar theme: 0
 /// the console's own colours, 1 dark (black and grey), 2 light (light
 /// versions of its colours) (Siham 2026-11-03).
 /// A console's slot bar masters, PNG bytes at 3x (`family`, `theme` as `home_slot`).
@@ -251,6 +251,7 @@ pub fn home_slot_png(family: usize, theme: usize) -> (&'static [u8], &'static [u
             include_bytes!(concat!("../../../assets/home/slot_", $part, "_n64", $suffix, ".png")).as_slice(),
             include_bytes!(concat!("../../../assets/home/slot_", $part, "_umd", $suffix, ".png")).as_slice(),
             include_bytes!(concat!("../../../assets/home/slot_", $part, "_dc", $suffix, ".png")).as_slice(),
+            include_bytes!(concat!("../../../assets/home/slot_", $part, "_app", $suffix, ".png")).as_slice(),
         ]};
     }
     const BACK: [[&[u8]; CONSOLE_SLOTS]; BAR_THEMES] = [bars!("back", ""), bars!("back", "_dark"), bars!("back", "_light")];
@@ -277,7 +278,7 @@ pub fn slot_bar_png(light: bool) -> (&'static [u8], &'static [u8]) {
 pub const BAR_THEMES: usize = 3;
 
 /// How many console slot bars `home_slot` draws.
-pub const CONSOLE_SLOTS: usize = 22;
+pub const CONSOLE_SLOTS: usize = 23;
 
 /// Which console bar a cart goes into (see `home_slot`).
 pub fn console_slot_family(cart: &slot_store::Cart) -> usize {
@@ -352,6 +353,7 @@ pub fn home_slot_family(cart: &slot_store::Cart) -> Option<usize> {
         M::N64 => 19,
         M::Umd => 20,
         M::DcCase => 21,
+        M::App => 22,
     })
 }
 

@@ -50,10 +50,12 @@ pub enum Outline {
     N64,
     Umd,
     DcCase,
+    /// An Apps cart: a rounded tile like its launcher icon.
+    App,
 }
 
 impl Outline {
-    pub const NAMES: [(Outline, &'static str); 34] = [
+    pub const NAMES: [(Outline, &'static str); 35] = [
         (Outline::Auto, "auto"),
         (Outline::Notched, "notched"),
         (Outline::Rounded, "rounded"),
@@ -88,6 +90,7 @@ impl Outline {
         (Outline::N64, "n64"),
         (Outline::Umd, "umd"),
         (Outline::DcCase, "dc-case"),
+        (Outline::App, "app"),
     ];
 
     pub fn name(self) -> &'static str {
@@ -129,6 +132,7 @@ impl Outline {
             Outline::N64 => Some(Platform::N64),
             Outline::Umd => Some(Platform::Psp),
             Outline::DcCase => Some(Platform::Dc),
+            Outline::App => Some(Platform::Apps),
         }
     }
 }

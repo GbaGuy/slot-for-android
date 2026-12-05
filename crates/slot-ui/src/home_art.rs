@@ -30,6 +30,7 @@ pub enum HomeSystem {
     N64,
     Psp,
     Dc,
+    Apps,
 }
 
 #[derive(Copy, Clone, PartialEq, Eq, Hash, Debug)]
@@ -77,6 +78,8 @@ pub enum HomeMould {
     N64,
     Umd,
     DcCase,
+    /// An Apps cart (tools/console-moulds): a rounded tile like its launcher icon.
+    App,
 }
 
 /// A mould's art and where things sit on it, in its logical pixels.
@@ -155,7 +158,7 @@ macro_rules! art {
 }
 
 // Printed by nes-megadrive/export_app.py.
-static ARTS: [MouldArt; 31] = [
+static ARTS: [MouldArt; 32] = [
     art!("nes", 352, (126, 0, 145, 239),
         [(40.6, 234.6, 101.0, 46.5), (170.4, 234.6, 101.0, 46.5)],
         (166.3, 103.6, 121.6, 39.5), [126, 126, 128], None),
@@ -300,11 +303,14 @@ static ARTS: [MouldArt; 31] = [
     art!("dccase", 300, (34, 12, 266, 276),
         [(56.0, 130.0, 104.0, 52.0), (176.0, 130.0, 104.0, 52.0)],
         (116.0, 60.0, 112.0, 31.0), [200, 204, 210], None),
+    art!("app", 312, (36, 36, 240, 240),
+        [(36.0, 130.0, 104.0, 52.0), (172.0, 130.0, 104.0, 52.0)],
+        (100.0, 60.0, 112.0, 31.0), [232, 232, 236], None),
 ];
 
 
 impl HomeMould {
-    pub const ALL: [HomeMould; 31] = [
+    pub const ALL: [HomeMould; 32] = [
         HomeMould::Nes,
         HomeMould::Famicom,
         HomeMould::FamicomNamco,
@@ -336,6 +342,7 @@ impl HomeMould {
         HomeMould::N64,
         HomeMould::Umd,
         HomeMould::DcCase,
+        HomeMould::App,
     ];
 
     pub fn index(self) -> usize {
@@ -379,6 +386,7 @@ impl HomeMould {
             HomeMould::N64 => HomeSystem::N64,
             HomeMould::Umd => HomeSystem::Psp,
             HomeMould::DcCase => HomeSystem::Dc,
+            HomeMould::App => HomeSystem::Apps,
         }
     }
 
@@ -388,7 +396,7 @@ impl HomeMould {
             | HomeSystem::MasterSystem | HomeSystem::GameGear
             | HomeSystem::NeoGeoPocket | HomeSystem::WonderSwan
             | HomeSystem::Lynx | HomeSystem::PokemonMini | HomeSystem::Pico8
-            | HomeSystem::NeoGeo | HomeSystem::Pce | HomeSystem::N3ds | HomeSystem::Nds | HomeSystem::N64 | HomeSystem::Psp | HomeSystem::Dc)
+            | HomeSystem::NeoGeo | HomeSystem::Pce | HomeSystem::N3ds | HomeSystem::Nds | HomeSystem::N64 | HomeSystem::Psp | HomeSystem::Dc | HomeSystem::Apps)
     }
 
     /// The shell a system's carts get when nothing picks another.
@@ -411,6 +419,7 @@ impl HomeMould {
             HomeSystem::N64 => HomeMould::N64,
             HomeSystem::Psp => HomeMould::Umd,
             HomeSystem::Dc => HomeMould::DcCase,
+            HomeSystem::Apps => HomeMould::App,
         }
     }
 
@@ -448,6 +457,7 @@ impl HomeMould {
             HomeMould::N64 => "n64",
             HomeMould::Umd => "umd",
             HomeMould::DcCase => "dc-case",
+            HomeMould::App => "app",
         }
     }
 

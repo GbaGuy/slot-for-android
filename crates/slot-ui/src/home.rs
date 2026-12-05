@@ -45,6 +45,7 @@ impl HomeMould {
             HomeMould::N64 => Platform::N64,
             HomeMould::Umd => Platform::Psp,
             HomeMould::DcCase => Platform::Dc,
+            HomeMould::App => Platform::Apps,
         }
     }
 
@@ -77,7 +78,8 @@ impl HomeMould {
             Platform::N64 => Some(HomeMould::N64),
             Platform::Psp => Some(HomeMould::Umd),
             Platform::Dc => Some(HomeMould::DcCase),
-            Platform::Gba | Platform::Gb | Platform::Gbc | Platform::Apps => None,
+            Platform::Apps => Some(HomeMould::App),
+            Platform::Gba | Platform::Gb | Platform::Gbc => None,
         }
     }
 
@@ -114,6 +116,7 @@ impl HomeMould {
             HomeMould::N64 => Outline::N64,
             HomeMould::Umd => Outline::Umd,
             HomeMould::DcCase => Outline::DcCase,
+            HomeMould::App => Outline::App,
         }
     }
 
@@ -266,7 +269,8 @@ pub fn home_shell(platform: Platform, stem: &str, region: &str, maker: &str) -> 
         Platform::N64 => HomeSystem::N64,
         Platform::Psp => HomeSystem::Psp,
         Platform::Dc => HomeSystem::Dc,
-        Platform::Gba | Platform::Gb | Platform::Gbc | Platform::Apps => return None,
+        Platform::Apps => HomeSystem::Apps,
+        Platform::Gba | Platform::Gb | Platform::Gbc => return None,
     };
     let (mould, colour, glitter) = home_pick(system, stem, region, maker);
     // Every Pokemon mini cart is clear plastic, its cap frosted.

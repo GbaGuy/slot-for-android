@@ -7,7 +7,7 @@ battery, and the chip.
 
     python3 tools/console-moulds/make.py
 
-writes assets/home/{nds,n64,umd,dccase}_*. Each mould's geometry is its row
+writes assets/home/{nds,n64,umd,dccase,app}_*. Each mould's geometry is its row
 in crates/slot-ui/src/home_art.rs; change both together.
 """
 import random
@@ -40,6 +40,11 @@ MOULDS = {
     "dccase": dict(h=300, label=(34, 12, 266, 276), window=(28, 6, 278, 288),
                    fp=[(56.0, 130.0, 104.0, 52.0), (176.0, 130.0, 104.0, 52.0)],
                    title=(116.0, 60.0, 112.0, 31.0), mark=""),
+    # An app: a rounded tile like its launcher icon, the icon in a square
+    # well over most of it.
+    "app": dict(h=312, label=(36, 36, 240, 240), window=(30, 30, 252, 252),
+                fp=[(36.0, 130.0, 104.0, 52.0), (172.0, 130.0, 104.0, 52.0)],
+                title=(100.0, 60.0, 112.0, 31.0), mark=""),
 }
 
 
@@ -61,6 +66,8 @@ def outline(name, k):
         r = W * s // 2
         d.rounded_rectangle([0, 0, W * s - 1, (h - r // s) * s], radius=14 * s, fill=255)
         d.ellipse([0, (h * s - 2 * r), W * s - 1, h * s - 1], fill=255)
+    elif name == "app":
+        d.rounded_rectangle([0, 0, W * s - 1, h * s - 1], radius=64 * s, fill=255)
     else:
         d.rounded_rectangle([0, 0, W * s - 1, h * s - 1], radius=6 * s, fill=255)
     return img.resize((W * k, h * k), Image.LANCZOS)
@@ -102,16 +109,21 @@ def neutral(name):
         cx, cy, r = W / 2, y + wh / 2, wh / 2 + 4
         d.ellipse([(cx - r) * k, (cy - r) * k, (cx + r) * k, (cy + r) * k], fill=150, outline=96, width=2 * k)
         d.ellipse([(cx - 18) * k, (h - 34) * k, (cx + 18) * k, (h - 10) * k], fill=90)
+    elif name == "app":
+        pass
     else:
         # the hinge: a strip down the left, knuckles at top and bottom
         d.rectangle([0, 0, 24 * k, hh], fill=112)
         for yy in (20, h - 40):
             d.rounded_rectangle([4 * k, yy * k, 20 * k, (yy + 20) * k], radius=3 * k, fill=150)
-    radius = 6 if name == "dccase" else 8
+    radius = {"dccase": 6, "app": 40}.get(name, 8)
     d.rounded_rectangle([x * k, y * k, (x + ww) * k, (y + wh) * k], radius=radius * k, fill=104)
     d.rounded_rectangle([x * k, y * k, (x + ww) * k, (y + wh) * k], radius=radius * k, outline=84, width=2 * k)
     lx, ly, lw, lh = m["label"]
-    d.rectangle([lx * k, ly * k, (lx + lw) * k - 1, (ly + lh) * k - 1], fill=NEUTRAL)
+    if name == "app":
+        d.rounded_rectangle([lx * k, ly * k, (lx + lw) * k - 1, (ly + lh) * k - 1], radius=36 * k, fill=NEUTRAL)
+    else:
+        d.rectangle([lx * k, ly * k, (lx + lw) * k - 1, (ly + lh) * k - 1], fill=NEUTRAL)
     if m["mark"]:
         f = ImageFont.truetype(str(FONT), (20 if len(m["mark"]) < 4 else 13) * k)
         if name == "nds":
