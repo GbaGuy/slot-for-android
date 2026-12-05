@@ -1635,6 +1635,12 @@ struct Engine {
     // Original slot. 300ms/6px refusal shake; shelf visuals only.
     refusal: Option<slot_ui::Refusal>,
     insert_started: Option<Instant>,
+    /// A DS, 3DS or Apps cart going in: its "core\ncode\nuri" request,
+    /// handed to its app once the cart has seated (INSERT_S).
+    pending_external: Option<String>,
+    /// That cart's app was started: the cart stays seated behind it and
+    /// comes out when slot. is back (nativePresentationResume).
+    pub(crate) external_out: bool,
     screen_power: f32,
     exiting_screen: bool,
     eject_hold_remaining: f32,
@@ -2601,6 +2607,8 @@ impl Engine {
             progress: 0.0,
             refusal: None,
             insert_started: None,
+            pending_external: None,
+            external_out: false,
             screen_power: 0.0,
             exiting_screen: false,
             eject_hold_remaining: 0.0,
@@ -5751,20 +5759,26 @@ impl Engine {
                                 .is_some_and(|(storage, _)| crate::pico8::installed(storage)) => {
                             set_message(crate::pico8::MISSING.to_string());
                         }
-                        // A DS, 3DS or Apps cart: handed to its app, the shelf stays.
+                        // A DS, 3DS or Apps cart: handed to its app, the shelf
+                        // stays. A DS cart on melonDS goes in as any other.
                         96 if !self.inserted && self.shelves[self.active].carts
                             .get(self.shelves[self.active].index)
-                            .is_some_and(|cart| cart.platform.external()) => {
+                            .is_some_and(|cart| cart.platform.external())
+                            && self.selected_emulation_core().external() => {
                             let cart = &self.shelves[self.active].carts[self.shelves[self.active].index];
                             let uri = cart.rom.to_string_lossy().into_owned();
                             let core = PATHS.lock().unwrap_or_else(|e| e.into_inner()).as_ref()
                                 .map(|(storage, _)| core_selection::selected_for(storage, &uri, cart.platform))
                                 .filter(|core| core.external())
                                 .unwrap_or_else(|| Core::primary_for(cart.platform));
-                            *EXTERNAL_LAUNCH.lock().unwrap_or_else(|e| e.into_inner()) =
+                            self.pending_external =
                                 Some(format!("{}\n{}\n{}", core.as_str(), cart.code, uri));
-                            // It goes in as a cart does: the click, and onto Recents.
-                            CART_SFX.lock().unwrap_or_else(|e| e.into_inner()).push_back(CART_INSERT_SFX);
+                            // It goes in as a cart does: the insert (and its
+                            // click), and onto Recents.
+                            self.inserted = true;
+                            self.prepared_rom = None;
+                            self.pending_game = None; self.screen_ready = None;
+                            self.insert_started = Some(Instant::now());
                             if cart.platform != Platform::Apps {
                                 self.record_recent();
                             }
@@ -5816,6 +5830,8 @@ impl Engine {
                             self.prepared_rom = None;
                             self.pending_game = None; self.screen_ready = None;
                             self.requested_uri = None;
+                            self.pending_external = None;
+                            self.external_out = false;
                                         *REQUEST.lock().unwrap_or_else(|e| e.into_inner()) = None;
                             return;
                         }
@@ -10481,6 +10497,14 @@ impl Engine {
         // seated until 730ms (or until the core is ready, if later).
         // Use the hold to initialize mGBA/gpSP and restore SRAM/auto-state
         // instead of running this work only AFTER the insertion has ended.
+        // An external cart seated: its app takes over; the cart stays in
+        // until slot. is back (external_out).
+        if self.inserted && self.pending_external.is_some()
+            && self.insert_started.is_some_and(|t| t.elapsed().as_secs_f32() >= INSERT_S)
+        {
+            *EXTERNAL_LAUNCH.lock().unwrap_or_else(|e| e.into_inner()) = self.pending_external.take();
+            self.external_out = true;
+        }
         if self.inserted && self.game.is_none() {
             // Read wall time, not accumulated clipped frame dt: a slow core
             // load must be hidden INSIDE the hold, not added after it.

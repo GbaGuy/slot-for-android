@@ -43,9 +43,14 @@ pub enum Core {
     BeetlePceFast,
     /// Beetle PCE (Mednafen's pce): the SuperGrafx too.
     BeetlePce,
-    /// FullDex (mamesj/fulldex), another app: the DS and 3DS Pokemon
-    /// games, started by their game code. slot. runs no core for it.
+    /// melonDS (libretro/melonds, GPL-3.0): the Nintendo DS, in slot.
+    Melonds,
+    /// FullDex (mamesj/fulldex), another app: the 3DS Pokemon games,
+    /// started by their title id. slot. runs no core for it.
     FullDex,
+    /// DraStic, the DS emulator app: the DS board's second chip, handed
+    /// the cart's path.
+    Drastic,
     /// Azahar, the 3DS emulator app: the cart's file is opened in it.
     Azahar,
     /// An installed Android app, on the Apps shelf: inserting opens it.
@@ -58,14 +63,15 @@ pub enum Core {
 }
 
 impl Core {
-    pub const ALL: [Core; 29] = [
+    pub const ALL: [Core; 31] = [
         Core::Mgba, Core::Gpsp, Core::Gambatte,
         Core::Fceumm, Core::Nestopia, Core::Snes9x, Core::Bsnes,
         Core::GenesisPlusGx, Core::Picodrive,
         Core::Neopop, Core::Race, Core::Gearsystem, Core::Handy, Core::BeetleLynx,
         Core::BeetleCygne, Core::PokeMini, Core::PokeDaisy, Core::Fake08, Core::Pico8,
         Core::FbNeo, Core::Geolith, Core::BeetlePceFast, Core::BeetlePce,
-        Core::FullDex, Core::Azahar, Core::App, Core::Flycast, Core::Mupen64, Core::Ppsspp,
+        Core::Melonds, Core::FullDex, Core::Azahar, Core::App, Core::Flycast, Core::Mupen64, Core::Ppsspp,
+        Core::Drastic,
     ];
 
     /// libretro's own core name: lib{as_str}_libretro.so, and the key
@@ -95,7 +101,9 @@ impl Core {
             Core::Geolith => "geolith",
             Core::BeetlePceFast => "mednafen_pce_fast",
             Core::BeetlePce => "mednafen_pce",
+            Core::Melonds => "melonds",
             Core::FullDex => "fulldex",
+            Core::Drastic => "drastic",
             Core::Azahar => "azahar",
             Core::App => "app",
             Core::Flycast => "flycast",
@@ -107,7 +115,7 @@ impl Core {
     /// Played by another Android app, not a libretro core slot. loads:
     /// inserting the cart hands it to that app (ExternalLaunch.kt).
     pub fn external(self) -> bool {
-        matches!(self, Core::FullDex | Core::Azahar | Core::App | Core::Flycast | Core::Mupen64 | Core::Ppsspp)
+        matches!(self, Core::FullDex | Core::Drastic | Core::Azahar | Core::App | Core::Flycast | Core::Mupen64 | Core::Ppsspp)
     }
 
     pub fn index(self) -> usize {
@@ -153,7 +161,9 @@ impl Core {
             Core::Geolith => "Geolith",
             Core::BeetlePceFast => "Beetle PCE Fast",
             Core::BeetlePce => "Beetle PCE",
+            Core::Melonds => "melonDS",
             Core::FullDex => "FullDex",
+            Core::Drastic => "DraStic",
             Core::Azahar => "Azahar",
             Core::App => "App",
             Core::Flycast => "Flycast",
@@ -214,10 +224,10 @@ impl Core {
             | Core::Race | Core::Gearsystem | Core::BeetleLynx | Core::Pico8
             | Core::Geolith | Core::BeetlePce => 1,
             Core::PokeDaisy => 2,
-            // The DS and Apps boards hold one app in both sockets; on the
-            // 3DS board Azahar sits first and FullDex second.
-            Core::Azahar | Core::App | Core::Flycast | Core::Mupen64 | Core::Ppsspp => 0,
-            Core::FullDex => 1,
+            // The DS board: melonDS, then DraStic; the 3DS board: Azahar,
+            // then FullDex; the others hold one app in both sockets.
+            Core::Melonds | Core::Azahar | Core::App | Core::Flycast | Core::Mupen64 | Core::Ppsspp => 0,
+            Core::Drastic | Core::FullDex => 1,
         }
     }
 

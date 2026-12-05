@@ -109,6 +109,12 @@ pub extern "system" fn Java_fyi_slot_konkr_MainActivity_nativePresentationResume
 ) {
     ENGINE.with(|holder| {
         if let Some(engine) = holder.borrow_mut().as_mut() {
+            // Back from a DS, 3DS or Apps cart's app: the cart comes out.
+            if engine.external_out {
+                engine.external_out = false;
+                engine.inserted = false;
+                engine.eject_sound_armed = true;
+            }
             engine.last = Instant::now();
             engine.game_accum = 0.0;
             engine.ra_clock.reset();

@@ -159,7 +159,7 @@ pub const SYSTEMS: [System; 21] = [
         platform: Platform::Nds, name: "Nintendo DS", dir: "NDS",
         extensions: &["nds"], folders: &["nds"], romm: &["nds"],
         retroachievements: 0, screenscraper: 15,
-        cores: [Core::FullDex, Core::FullDex], picture: (256, 384), handheld: false,
+        cores: [Core::Melonds, Core::Drastic], picture: (256, 384), handheld: false,
     },
     System {
         platform: Platform::N3ds, name: "Nintendo 3DS", dir: "N3DS",

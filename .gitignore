@@ -31,3 +31,7 @@
 /.build/
 __pycache__/
 /tools/slot-relay/target
+
+# Written by the core build scripts (scripts/build-*-android.sh)
+/android/app/src/main/assets/licenses/
+/android/app/src/main/assets/core-build-*.json

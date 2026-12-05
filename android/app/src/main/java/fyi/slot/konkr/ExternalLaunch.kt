@@ -14,9 +14,10 @@ import java.io.File
 import java.util.Locale
 
 /**
- * The carts other apps play (Platform::external): the DS (FullDex), the 3DS
- * (Azahar, or FullDex) and the Apps shelf (installed apps). Inserting one
- * hands it to that app; slot. stays on the shelf behind it.
+ * The carts other apps play (Platform::external): the DS (DraStic, when
+ * it is picked over melonDS), the 3DS (Azahar, or FullDex) and the Apps
+ * shelf (installed apps). Inserting one hands it to that app; slot. stays
+ * on the shelf behind it.
  */
 internal object ExternalLaunch {
     private const val TAG = "SlotKonkr"
@@ -36,7 +37,7 @@ internal object ExternalLaunch {
             "paulscode.android.mupen64plusae.SplashActivity"),
         "ppsspp" to ComponentName("org.ppsspp.ppsspp", "org.ppsspp.ppsspp.PpssppActivity"),
     )
-    private val NAMES = mapOf("fulldex" to "FullDex", "azahar" to "Azahar", "flycast" to "Flycast",
+    private val NAMES = mapOf("fulldex" to "FullDex", "drastic" to "DraStic", "azahar" to "Azahar", "flycast" to "Flycast",
         "mupen64plus" to "Mupen64Plus FZ", "ppsspp" to "PPSSPP")
 
     /** The game code FullDex starts a game by: a DS cart's header code
@@ -100,6 +101,15 @@ internal object ExternalLaunch {
             }
     }
 
+    /** A tree document's path on the device's own storage
+     *  ("primary:Roms/NDS/x.nds" is /storage/emulated/0/Roms/NDS/x.nds);
+     *  null for a removable card's or any other provider's. */
+    fun filePath(uri: Uri): String? = try {
+        android.provider.DocumentsContract.getDocumentId(uri)
+            .takeIf { it.startsWith("primary:") }
+            ?.let { "/storage/emulated/0/" + it.removePrefix("primary:") }
+    } catch (_: IllegalArgumentException) { null }
+
     /** A request from the native side, "core\ncode\nuri": starts its app. */
     fun start(activity: Activity, request: String) {
         val (core, code, uri) = request.split('\n', limit = 3).let {
@@ -111,17 +121,27 @@ internal object ExternalLaunch {
             core == "fulldex" && code.isNotEmpty() -> Intent(Intent.ACTION_MAIN)
                 .setComponent(ComponentName(FULLDEX, FULLDEX_ACTIVITY))
                 .putExtra(FULLDEX_GAME, code)
+            // DraStic takes a file path (GAMEPATH), as ES-DE starts it.
+            core == "drastic" -> filePath(Uri.parse(uri))?.let { path ->
+                Intent(Intent.ACTION_VIEW)
+                    .setComponent(ComponentName("com.dsemu.drastic", "com.dsemu.drastic.DraSticActivity"))
+                    .putExtra("GAMEPATH", path)
+            }
             // Azahar and the other emulators: the file itself.
             core in FILE_APPS -> Intent(Intent.ACTION_VIEW, Uri.parse(uri))
                 .setComponent(FILE_APPS.getValue(core))
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            // A DS game FullDex has no code for: whichever app opens it.
+            // No known app: whichever app opens it.
             else -> Intent(Intent.ACTION_VIEW, Uri.parse(uri))
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         try {
             if (intent == null) throw ActivityNotFoundException(uri)
-            activity.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            // An emulator opens in slot.'s own task: leaving the game comes
+            // back to slot., recreated if Android killed it for the memory.
+            // An installed app keeps its own task (its launch intent's).
+            if (uri.startsWith(APP_SCHEME)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            activity.startActivity(intent)
         } catch (error: Exception) {
             android.util.Log.w(TAG, "External launch failed: $core $uri", error)
             val app = NAMES[core] ?: "the app"

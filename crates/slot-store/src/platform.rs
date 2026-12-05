@@ -30,9 +30,9 @@ pub enum Platform {
     NeoGeo,
     /// PC Engine, TurboGrafx-16 and SuperGrafx HuCards: one shelf.
     Pce,
-    /// Nintendo DS: played in FullDex, another app.
+    /// Nintendo DS: played by melonDS in slot., or in DraStic.
     Nds,
-    /// Nintendo 3DS: played in Azahar (or FullDex), another app.
+    /// Nintendo 3DS: played in Azahar or FullDex, other apps.
     N3ds,
     /// Dreamcast: played in Flycast, another app.
     Dc,
