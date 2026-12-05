@@ -32,7 +32,7 @@ MOULDS = {
                 fp=[(36.0, 120.0, 104.0, 52.0), (172.0, 120.0, 104.0, 52.0)],
                 title=(100.0, 60.0, 112.0, 31.0), mark="NINTENDO64"),
     # The UMD: a round-bottomed shell, the label in a window over the disc.
-    "umd": dict(h=322, label=(46, 40, 220, 220), window=(40, 34, 232, 232),
+    "umd": dict(h=322, label=(80, 34, 152, 240), window=(74, 28, 164, 252),
                 fp=[(36.0, 150.0, 104.0, 52.0), (172.0, 150.0, 104.0, 52.0)],
                 title=(100.0, 80.0, 112.0, 31.0), mark="UMD"),
     # The Dreamcast jewel case: the hinge down its left, the insert behind

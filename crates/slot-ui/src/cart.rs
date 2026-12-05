@@ -339,7 +339,9 @@ fn pico8_label(cart: &Cart, src: &[u8], sw: u32, sh: u32, w: u32, h: u32) -> Opt
 /// Master System front label on the end of a western cart, whose well is
 /// the strip on its top).
 fn label_fits(m: HomeMould, sw: u32, sh: u32) -> bool {
-    if m.index() < HomeMould::NeoGeoPocket.index() || sw == 0 || sh == 0 {
+    // The moulds of the systems other apps play wear any box art, cropped.
+    if m.index() < HomeMould::NeoGeoPocket.index() || m.index() >= HomeMould::N3ds.index()
+        || sw == 0 || sh == 0 {
         return true;
     }
     let (_, _, lw, lh) = m.art().label;
