@@ -120,6 +120,11 @@ internal object ExternalLaunch {
         val intent = when {
             uri.startsWith(APP_SCHEME) ->
                 activity.packageManager.getLaunchIntentForPackage(uri.removePrefix(APP_SCHEME))
+            // FullDex's --game loads a 3DS game as a DS one, all 2 GB of it
+            // in memory (killed on a 2.5 GB device): a 3DS game opens its
+            // list instead, the last game played ready to Play.
+            core == "fulldex" && Systems.platformFor(uri.substringAfterLast('.')) == Systems.N3DS ->
+                Intent(Intent.ACTION_MAIN).setComponent(ComponentName(FULLDEX, FULLDEX_ACTIVITY))
             core == "fulldex" && code.isNotEmpty() -> Intent(Intent.ACTION_MAIN)
                 .setComponent(ComponentName(FULLDEX, FULLDEX_ACTIVITY))
                 .putExtra(FULLDEX_GAME, code)
