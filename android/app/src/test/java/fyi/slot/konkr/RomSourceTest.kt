@@ -199,6 +199,7 @@ class RomSourceTest {
         // A .neo is a Neo Geo cartridge of its own, past 64 MiB too.
         assertEquals(RomSource.MAX_NEOGEO_BYTES, RomSource.maxRomBytes("neo"))
         assertEquals(RomSource.MAX_ROM_BYTES, RomSource.maxRomBytes("pce"))
+        assertEquals(RomSource.MAX_NDS_BYTES, RomSource.maxRomBytes("nds"))
     }
 
 }

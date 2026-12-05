@@ -20,6 +20,7 @@ The port has since grown to other Android handhelds and more systems. The goal s
 
 - **Cartridges first.** Your library is a shelf of cartridges with their real labels, insertion and ejection animations and sounds.
 - **15 systems.** Game Boy, Game Boy Color, Game Boy Advance, NES, Super Nintendo, Mega Drive, Master System, Game Gear, Neo Geo Pocket/Color, WonderSwan/Color, Atari Lynx, Pokémon mini, Neo Geo, PC Engine/TurboGrafx-16 and PICO-8 (played by fake-08, or by your own copy of PICO-8), with multiple emulation cores where available.
+- **Nintendo DS.** Played in slot. by [melonDS](https://github.com/libretro/melonds) (GPL-3.0, no BIOS needed: FreeBIOS), touchscreen included, or handed to DraStic. Nintendo 3DS games open in Azahar or [FullDex](https://github.com/mamesj/fulldex).
 - **PokéDaisy.** A core for Pokémon games and ROM hacks on Game Boy, Game Boy Color and Game Boy Advance, with its companion, HUD, minimap and palettes, sharing its save with mGBA.
 - **Any screen shape.** The interface adapts to square, 4:3, 3:2 and widescreen handhelds at their native resolution.
 - **Cart Studio.** Change a cartridge's label, shell colour, finish and shape, right on the handheld.

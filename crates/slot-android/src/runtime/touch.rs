@@ -291,14 +291,17 @@ impl Engine {
     }
 
     /// In a game: PokeDaisy reads the finger on its picture (its HUD, its
-    /// companion's tabs and buttons), as the touchscreen of its own app.
-    /// Nothing else in a game takes touch; a menu over it lets go.
+    /// companion's tabs and buttons), as the touchscreen of its own app;
+    /// melonDS as the DS's bottom screen. Nothing else in a game takes
+    /// touch; a menu over it lets go.
     fn game_touch(&mut self, action: u8, x: f32, y: f32) {
-        let playing = self.settings.touchscreen && self.pokedaisy_running()
+        let touched = self.game.as_ref().map(|game| game.core_kind())
+            .is_some_and(|core| matches!(core, Core::PokeDaisy | Core::Melonds));
+        let playing = self.settings.touchscreen && touched
             && matches!(self.overlay, ShelfOverlay::None)
             && !self.lid_covered && self.lid_t <= 0.0;
         let Some(session) = self.game.as_mut() else { return };
-        if session.core_kind() != Core::PokeDaisy { return; }
+        if !matches!(session.core_kind(), Core::PokeDaisy | Core::Melonds) { return; }
         if !playing {
             session.set_pointer(0, 0, false);
             return;

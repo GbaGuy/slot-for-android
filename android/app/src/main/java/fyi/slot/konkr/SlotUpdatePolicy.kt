@@ -51,6 +51,7 @@ internal object SlotUpdatePolicy {
     }
 
     /**
+    // Fork (GbaGuy): updates come from the fork's own releases, never upstream's.
      * The repository was renamed from slot-for-kpa to slot-for-android, its
      * tags from konkr-vX.Y.Z to vX.Y.Z and its APKs from slot-for-konkr-* to
      * slot-for-android-*. Both names are accepted so no install is stranded.
@@ -59,10 +60,10 @@ internal object SlotUpdatePolicy {
     private val TAG = Regex("""^(?:konkr-)?v(\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?)$""")
 
     fun releasePage(url: String): Boolean =
-        REPOS.any { url.startsWith("https://github.com/Baggio94/$it/releases/") }
+        REPOS.any { url.startsWith("https://github.com/GbaGuy/$it/releases/") }
 
     fun assetPath(path: String): Boolean =
-        REPOS.any { path.startsWith("/Baggio94/$it/releases/download/") }
+        REPOS.any { path.startsWith("/GbaGuy/$it/releases/download/") }
 
     /** The version a release tag names, or null for any other tag. */
     fun tagVersion(tag: String): String? = TAG.matchEntire(tag)?.groupValues?.get(1)

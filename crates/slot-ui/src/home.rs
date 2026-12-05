@@ -40,6 +40,12 @@ impl HomeMould {
             HomeMould::Pico8 => Platform::Pico8,
             HomeMould::NeoGeo => Platform::NeoGeo,
             HomeMould::Pce => Platform::Pce,
+            HomeMould::N3ds => Platform::N3ds,
+            HomeMould::Nds => Platform::Nds,
+            HomeMould::N64 => Platform::N64,
+            HomeMould::Umd => Platform::Psp,
+            HomeMould::DcCase => Platform::Dc,
+            HomeMould::App => Platform::Apps,
         }
     }
 
@@ -67,6 +73,12 @@ impl HomeMould {
             Platform::Pico8 => Some(HomeMould::Pico8),
             Platform::NeoGeo => Some(HomeMould::NeoGeo),
             Platform::Pce => Some(HomeMould::Pce),
+            Platform::N3ds => Some(HomeMould::N3ds),
+            Platform::Nds => Some(HomeMould::Nds),
+            Platform::N64 => Some(HomeMould::N64),
+            Platform::Psp => Some(HomeMould::Umd),
+            Platform::Dc => Some(HomeMould::DcCase),
+            Platform::Apps => Some(HomeMould::App),
             Platform::Gba | Platform::Gb | Platform::Gbc => None,
         }
     }
@@ -99,6 +111,12 @@ impl HomeMould {
             HomeMould::Pico8 => Outline::Pico8,
             HomeMould::NeoGeo => Outline::NeoGeo,
             HomeMould::Pce => Outline::Pce,
+            HomeMould::N3ds => Outline::N3ds,
+            HomeMould::Nds => Outline::Nds,
+            HomeMould::N64 => Outline::N64,
+            HomeMould::Umd => Outline::Umd,
+            HomeMould::DcCase => Outline::DcCase,
+            HomeMould::App => Outline::App,
         }
     }
 
@@ -246,6 +264,12 @@ pub fn home_shell(platform: Platform, stem: &str, region: &str, maker: &str) -> 
         Platform::Pico8 => HomeSystem::Pico8,
         Platform::NeoGeo => HomeSystem::NeoGeo,
         Platform::Pce => HomeSystem::Pce,
+        Platform::N3ds => HomeSystem::N3ds,
+        Platform::Nds => HomeSystem::Nds,
+        Platform::N64 => HomeSystem::N64,
+        Platform::Psp => HomeSystem::Psp,
+        Platform::Dc => HomeSystem::Dc,
+        Platform::Apps => HomeSystem::Apps,
         Platform::Gba | Platform::Gb | Platform::Gbc => return None,
     };
     let (mould, colour, glitter) = home_pick(system, stem, region, maker);

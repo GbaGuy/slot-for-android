@@ -221,7 +221,8 @@ pub fn slot_front_light() -> &'static [u8] {
 /// 3 Mega Drive, 4 Game Boy, 5 Game Boy Color, 6 GBA; the 3.0 systems: 7
 /// Neo Geo Pocket, 8 WonderSwan, 9 WonderSwan Color, 10 Game Gear, 11
 /// Master System, 12 Lynx, 13 Pokémon mini, 14 PICO-8; 3.2.0: 15 Neo
-/// Geo, 16 PC Engine) in a bar theme: 0
+/// Geo, 16 PC Engine; the systems other apps play (tools/console-moulds/bars.py):
+/// 17 DS, 18 3DS, 19 N64, 20 PSP, 21 Dreamcast, 22 Apps) in a bar theme: 0
 /// the console's own colours, 1 dark (black and grey), 2 light (light
 /// versions of its colours) (Siham 2026-11-03).
 /// A console's slot bar masters, PNG bytes at 3x (`family`, `theme` as `home_slot`).
@@ -245,6 +246,12 @@ pub fn home_slot_png(family: usize, theme: usize) -> (&'static [u8], &'static [u
             include_bytes!(concat!("../../../assets/home/slot_", $part, "_p8", $suffix, ".png")).as_slice(),
             include_bytes!(concat!("../../../assets/home/slot_", $part, "_neogeo", $suffix, ".png")).as_slice(),
             include_bytes!(concat!("../../../assets/home/slot_", $part, "_pce", $suffix, ".png")).as_slice(),
+            include_bytes!(concat!("../../../assets/home/slot_", $part, "_nds", $suffix, ".png")).as_slice(),
+            include_bytes!(concat!("../../../assets/home/slot_", $part, "_n3ds", $suffix, ".png")).as_slice(),
+            include_bytes!(concat!("../../../assets/home/slot_", $part, "_n64", $suffix, ".png")).as_slice(),
+            include_bytes!(concat!("../../../assets/home/slot_", $part, "_umd", $suffix, ".png")).as_slice(),
+            include_bytes!(concat!("../../../assets/home/slot_", $part, "_dc", $suffix, ".png")).as_slice(),
+            include_bytes!(concat!("../../../assets/home/slot_", $part, "_app", $suffix, ".png")).as_slice(),
         ]};
     }
     const BACK: [[&[u8]; CONSOLE_SLOTS]; BAR_THEMES] = [bars!("back", ""), bars!("back", "_dark"), bars!("back", "_light")];
@@ -271,7 +278,7 @@ pub fn slot_bar_png(light: bool) -> (&'static [u8], &'static [u8]) {
 pub const BAR_THEMES: usize = 3;
 
 /// How many console slot bars `home_slot` draws.
-pub const CONSOLE_SLOTS: usize = 17;
+pub const CONSOLE_SLOTS: usize = 23;
 
 /// Which console bar a cart goes into (see `home_slot`).
 pub fn console_slot_family(cart: &slot_store::Cart) -> usize {
@@ -290,7 +297,7 @@ pub fn console_slot_takes_dark_ink(family: usize, theme: usize) -> bool {
     match theme {
         1 => false,
         2 => true,
-        _ => !matches!(family, 3 | 6 | 9..=15),
+        _ => !matches!(family, 3 | 6 | 9..=15 | 18..=20),
     }
 }
 
@@ -340,6 +347,13 @@ pub fn home_slot_family(cart: &slot_store::Cart) -> Option<usize> {
         // 3.2.0: the Neo Geo AES's black bar and the PC Engine's white one.
         M::NeoGeo => 15,
         M::Pce => 16,
+        // tools/console-moulds/bars.py.
+        M::Nds => 17,
+        M::N3ds => 18,
+        M::N64 => 19,
+        M::Umd => 20,
+        M::DcCase => 21,
+        M::App => 22,
     })
 }
 

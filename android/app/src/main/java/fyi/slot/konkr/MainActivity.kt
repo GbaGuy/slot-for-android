@@ -169,6 +169,7 @@ class MainActivity : Activity() {
     external fun nativeConfigure(dataDir: String, libraryDir: String,
         isRetroidPocketClassic: Boolean)
     external fun nativePollLaunchUri(): String?
+    external fun nativePollExternalLaunch(): String?
     external fun nativeLaunchWaiting(): Boolean
     external fun nativeGameReady(uri: String, path: String)
     external fun nativeGameError(uri: String, message: String)
@@ -1451,8 +1452,24 @@ class MainActivity : Activity() {
     /** The cart's launch request, taken on the main thread: at the 100 ms
      *  pulse, and at once when the GL thread sees one waiting after its
      *  frame (3.2 perf, launchSoon). Saves to copy go first, as before. */
+    /** An external cart inserted with the RG Rotate's middle button, held
+     *  until the button comes up (pollLaunch). */
+    private var pendingExternalLaunch: String? = null
+
+    private fun startExternal(request: String) {
+        vibrator?.vibrate(VibrationEffect.createOneShot(40L, VibrationEffect.DEFAULT_AMPLITUDE))
+        ExternalLaunch.start(this, request)
+    }
+
     private fun pollLaunch() {
         drainPendingSaveFlush()
+        // A DS, 3DS or Apps cart: its own app plays it.
+        nativePollExternalLaunch()?.let {
+            // RG Rotate: the middle button still down would follow the app as
+            // Android's Home and bring slot. straight back; start it on release.
+            if (RgRotate.device && rotateMiddleDown) pendingExternalLaunch = it
+            else startExternal(it)
+        }
         val request = nativePollLaunchUri()
         if (request != null) {
             raLaunchPending = true
@@ -2201,6 +2218,7 @@ class MainActivity : Activity() {
             intent.getBooleanExtra(SlotHomeActivity.EXTRA_HOME, false)
         if (rotateMiddleDown && home) {
             rotateMiddleDown = false
+            pendingExternalLaunch = null
             uiHandler.removeCallbacks(rotateMiddleHold)
             if (!rotateMiddleHeld) nativeSlotButtonReleased(true)
             rotateMiddleHeld = false
@@ -2353,6 +2371,10 @@ class MainActivity : Activity() {
             if (middle) {
                 rotateMiddleDown = false
                 uiHandler.removeCallbacks(rotateMiddleHold)
+                pendingExternalLaunch?.let { request ->
+                    pendingExternalLaunch = null
+                    if (!rotateMiddleHeld) startExternal(request)
+                }
                 // Already ejected by the hold: the release is nothing more.
                 if (rotateMiddleHeld) {
                     rotateMiddleHeld = false
@@ -3689,6 +3711,8 @@ class MainActivity : Activity() {
                     }
                     // PICO-8 carts carry their labels: no network needed.
                     Pico8Labels.fill(applicationContext, shouldContinue = keepGoing, onSaved = savedLabel)
+                    // DS, 3DS, N64, PSP and Dreamcast carts: libretro's box art by name.
+                    ExternalBoxArt.fill(applicationContext, shouldContinue = keepGoing, onSaved = savedLabel)
                     HomeCartLabels.announce(applicationContext)
                     if (!autoLabelsOwnPassDone) {
                         // Both catalogue families precede slow external fallback.

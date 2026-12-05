@@ -109,6 +109,12 @@ pub extern "system" fn Java_fyi_slot_konkr_MainActivity_nativePresentationResume
 ) {
     ENGINE.with(|holder| {
         if let Some(engine) = holder.borrow_mut().as_mut() {
+            // Back from a DS, 3DS or Apps cart's app: the cart comes out.
+            if engine.external_out {
+                engine.external_out = false;
+                engine.inserted = false;
+                engine.eject_sound_armed = true;
+            }
             engine.last = Instant::now();
             engine.game_accum = 0.0;
             engine.ra_clock.reset();
@@ -905,6 +911,17 @@ pub extern "system" fn Java_fyi_slot_konkr_MainActivity_nativePollLaunchUri(
     }
     let next = REQUEST.lock().unwrap_or_else(|e| e.into_inner()).take();
     if next.is_some() { crate::frame_watch::handed(); }
+    match next.and_then(|v| env.new_string(v).ok()) {
+        Some(v) => v.into_raw(), None => std::ptr::null_mut(),
+    }
+}
+
+/// A cart another app plays, "core\ncode\nuri", or null: taken once.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_fyi_slot_konkr_MainActivity_nativePollExternalLaunch(
+    env: JNIEnv<'_>, _this: JObject<'_>,
+) -> jstring {
+    let next = EXTERNAL_LAUNCH.lock().unwrap_or_else(|e| e.into_inner()).take();
     match next.and_then(|v| env.new_string(v).ok()) {
         Some(v) => v.into_raw(), None => std::ptr::null_mut(),
     }

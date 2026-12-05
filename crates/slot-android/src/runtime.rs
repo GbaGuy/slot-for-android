@@ -154,6 +154,9 @@ enum Input {
 
 static INPUT: Mutex<VecDeque<Input>> = Mutex::new(VecDeque::new());
 static REQUEST: Mutex<Option<String>> = Mutex::new(None);
+/// A cart another app plays (Platform::external), waiting for Android:
+/// "core\ncode\nuri" (MainActivity.launchExternal). slot. stays on the shelf.
+static EXTERNAL_LAUNCH: Mutex<Option<String>> = Mutex::new(None);
 // The core the requested cart boots on, as its platform resolves it: Android
 // names the save folder from it before the ROM is opened.
 static LAUNCH_CORE: Mutex<Option<(String, Core)>> = Mutex::new(None);
@@ -1632,6 +1635,12 @@ struct Engine {
     // Original slot. 300ms/6px refusal shake; shelf visuals only.
     refusal: Option<slot_ui::Refusal>,
     insert_started: Option<Instant>,
+    /// A DS, 3DS or Apps cart going in: its "core\ncode\nuri" request,
+    /// handed to its app once the cart has seated (INSERT_S).
+    pending_external: Option<String>,
+    /// That cart's app was started: the cart stays seated behind it and
+    /// comes out when slot. is back (nativePresentationResume).
+    pub(crate) external_out: bool,
     screen_power: f32,
     exiting_screen: bool,
     eject_hold_remaining: f32,
@@ -2598,6 +2607,8 @@ impl Engine {
             progress: 0.0,
             refusal: None,
             insert_started: None,
+            pending_external: None,
+            external_out: false,
             screen_power: 0.0,
             exiting_screen: false,
             eject_hold_remaining: 0.0,
@@ -5748,6 +5759,31 @@ impl Engine {
                                 .is_some_and(|(storage, _)| crate::pico8::installed(storage)) => {
                             set_message(crate::pico8::MISSING.to_string());
                         }
+                        // A DS, 3DS or Apps cart: handed to its app, the shelf
+                        // stays. A DS cart on melonDS goes in as any other.
+                        96 if !self.inserted && self.shelves[self.active].carts
+                            .get(self.shelves[self.active].index)
+                            .is_some_and(|cart| cart.platform.external())
+                            && self.selected_emulation_core().external() => {
+                            let cart = &self.shelves[self.active].carts[self.shelves[self.active].index];
+                            let uri = cart.rom.to_string_lossy().into_owned();
+                            let core = PATHS.lock().unwrap_or_else(|e| e.into_inner()).as_ref()
+                                .map(|(storage, _)| core_selection::selected_for(storage, &uri, cart.platform))
+                                .filter(|core| core.external())
+                                .unwrap_or_else(|| Core::primary_for(cart.platform));
+                            self.pending_external =
+                                Some(format!("{}\n{}\n{}", core.as_str(), cart.code, uri));
+                            // It goes in as a cart does: the insert (and its
+                            // click), and onto Recents.
+                            self.inserted = true;
+                            self.prepared_rom = None;
+                            self.pending_game = None; self.screen_ready = None;
+                            self.insert_started = Some(Instant::now());
+                            if cart.platform != Platform::Apps {
+                                self.record_recent();
+                            }
+                            return;
+                        }
                         96 if !self.inserted && !self.shelves[self.active].carts.is_empty() => {
                             self.load_selected_emulation();
                             self.inserted = true;
@@ -5794,6 +5830,8 @@ impl Engine {
                             self.prepared_rom = None;
                             self.pending_game = None; self.screen_ready = None;
                             self.requested_uri = None;
+                            self.pending_external = None;
+                            self.external_out = false;
                                         *REQUEST.lock().unwrap_or_else(|e| e.into_inner()) = None;
                             return;
                         }
@@ -5942,7 +5980,8 @@ impl Engine {
         let paths = PATHS.lock().unwrap_or_else(|e| e.into_inner()).clone();
         if let Some((storage, library)) = paths {
             let core_file = library.join(format!("lib{}_libretro.so", core.as_str()));
-            if !core_file.is_file() {
+            // An app chip (FullDex, DraStic...) has no libretro file here.
+            if !core.external() && !core_file.is_file() {
                 set_message(format!("{} isn't installed.", core.text()));
             } else if core == Core::Pico8 && !crate::pico8::installed(&storage) {
                 set_message(crate::pico8::MISSING.to_string());
@@ -6902,6 +6941,8 @@ impl Engine {
         // is that whole screen too (issue #140, 2026-11-29).
         let fits=!video_mode::sizes_offered(platform,panel);
         match (platform,bezel) {
+            // Played by other apps: no Settings rows.
+            (Platform::Nds|Platform::N3ds|Platform::Dc|Platform::N64|Platform::Psp|Platform::Apps,_)=>&[],
             (Platform::Snes|Platform::Md|Platform::Ws|Platform::Lynx,false) if fits=>&[124],
             (Platform::Snes|Platform::Md|Platform::Ws|Platform::Lynx,true) if fits=>&[124,90],
             // The Pokemon mini has no Shader: its LCD Filter is the core's
@@ -6951,6 +6992,8 @@ impl Engine {
         let bezel=video_mode::bezel_offered(platform,panel);
         let fits=!video_mode::sizes_offered(platform,panel);
         match (platform,bezel) {
+            // Played by other apps: no Settings rows.
+            (Platform::Nds|Platform::N3ds|Platform::Dc|Platform::N64|Platform::Psp|Platform::Apps,_)=>&[],
             (Platform::Snes,false) if fits=>&[48],
             (Platform::Md,false) if fits=>&[49],
             (Platform::Snes,true) if fits=>&[48,45],
@@ -7225,6 +7268,8 @@ impl Engine {
         let fits=!video_mode::sizes_offered(platform,panel);
         let bezel=video_mode::bezel_offered(platform,panel);
         match (platform,fits,bezel) {
+            // Played by other apps: no Settings rows.
+            (Platform::Nds|Platform::N3ds|Platform::Dc|Platform::N64|Platform::Psp|Platform::Apps,_,_)=>&[],
             (Platform::Gba,true,_)=>&[118,34,29],
             (Platform::Gba,false,false)=>&[118,120,34,29],
             (Platform::Gba,false,true)=>&[118,120,34,29,90],
@@ -7272,6 +7317,8 @@ impl Engine {
         let fits=!video_mode::sizes_offered(platform,panel);
         let bezel=video_mode::bezel_offered(platform,panel);
         match (platform,fits,bezel) {
+            // Played by other apps: no Settings rows.
+            (Platform::Nds|Platform::N3ds|Platform::Dc|Platform::N64|Platform::Psp|Platform::Apps,_,_)=>&[],
             (Platform::Gba,true,_)=>&[29,0,22],
             (Platform::Gba,false,false)=>&[29,SCREEN_SIZE_KEY,0,22],
             (Platform::Gba,false,true)=>&[29,SCREEN_SIZE_KEY,0,22,25],
@@ -7363,7 +7410,7 @@ impl Engine {
         let core=if self.default_cores[at]==Core::primary_for(platform) {
             Core::alternate_for(platform)
         } else { Core::primary_for(platform) };
-        if !library.join(format!("lib{}_libretro.so", core.as_str())).is_file() {
+        if !core.external() && !library.join(format!("lib{}_libretro.so", core.as_str())).is_file() {
             set_message(format!("{} isn't installed.", core.text()));
             return;
         }
@@ -10451,6 +10498,14 @@ impl Engine {
         // seated until 730ms (or until the core is ready, if later).
         // Use the hold to initialize mGBA/gpSP and restore SRAM/auto-state
         // instead of running this work only AFTER the insertion has ended.
+        // An external cart seated: its app takes over; the cart stays in
+        // until slot. is back (external_out).
+        if self.inserted && self.pending_external.is_some()
+            && self.insert_started.is_some_and(|t| t.elapsed().as_secs_f32() >= INSERT_S)
+        {
+            *EXTERNAL_LAUNCH.lock().unwrap_or_else(|e| e.into_inner()) = self.pending_external.take();
+            self.external_out = true;
+        }
         if self.inserted && self.game.is_none() {
             // Read wall time, not accumulated clipped frame dt: a slow core
             // load must be hidden INSIDE the hold, not added after it.

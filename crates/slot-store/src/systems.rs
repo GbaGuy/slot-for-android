@@ -32,7 +32,7 @@ pub struct System {
     pub handheld: bool,
 }
 
-pub const SYSTEMS: [System; 15] = [
+pub const SYSTEMS: [System; 21] = [
     System {
         platform: Platform::Gba, name: "Game Boy Advance", dir: "GBA",
         extensions: &["gba"], folders: &["gba"], romm: &["gba"],
@@ -151,6 +151,47 @@ pub const SYSTEMS: [System; 15] = [
         romm: &["turbografx16--1", "pc-engine", "pcengine", "tg16", "supergrafx"],
         retroachievements: 8, screenscraper: 31,
         cores: [Core::BeetlePceFast, Core::BeetlePce], picture: (256, 224), handheld: false,
+    },
+    // The systems another app plays (Platform::external): inserting the
+    // cart opens that app. No RetroAchievements through slot. (0).
+    // ScreenScraper: Nintendo DS 15, Nintendo 3DS 17.
+    System {
+        platform: Platform::Nds, name: "Nintendo DS", dir: "NDS",
+        extensions: &["nds"], folders: &["nds"], romm: &["nds"],
+        retroachievements: 0, screenscraper: 15,
+        cores: [Core::Melonds, Core::Drastic], picture: (256, 384), handheld: false,
+    },
+    System {
+        platform: Platform::N3ds, name: "Nintendo 3DS", dir: "N3DS",
+        extensions: &["cci", "3ds", "cxi"], folders: &["n3ds", "3ds"], romm: &["3ds"],
+        retroachievements: 0, screenscraper: 17,
+        cores: [Core::Azahar, Core::FullDex], picture: (400, 480), handheld: false,
+    },
+    // ScreenScraper: Dreamcast 23, Nintendo 64 14, PSP 61.
+    System {
+        platform: Platform::Dc, name: "Dreamcast", dir: "DC",
+        extensions: &["chd", "cdi", "gdi"], folders: &["dc", "dreamcast"], romm: &["dc"],
+        retroachievements: 0, screenscraper: 23,
+        cores: [Core::Flycast, Core::Flycast], picture: (640, 480), handheld: false,
+    },
+    System {
+        platform: Platform::N64, name: "Nintendo 64", dir: "N64",
+        extensions: &["z64", "n64", "v64"], folders: &["n64"], romm: &["n64"],
+        retroachievements: 0, screenscraper: 14,
+        cores: [Core::Mupen64, Core::Mupen64], picture: (640, 480), handheld: false,
+    },
+    System {
+        platform: Platform::Psp, name: "PSP", dir: "PSP",
+        extensions: &["iso", "cso", "pbp"], folders: &["psp"], romm: &["psp"],
+        retroachievements: 0, screenscraper: 61,
+        cores: [Core::Ppsspp, Core::Ppsspp], picture: (480, 272), handheld: false,
+    },
+    // Not a ROM folder: the Android side lists the installed apps.
+    System {
+        platform: Platform::Apps, name: "Apps", dir: "APPS",
+        extensions: &[], folders: &[], romm: &[],
+        retroachievements: 0, screenscraper: 0,
+        cores: [Core::App, Core::App], picture: (640, 480), handheld: false,
     },
 ];
 
