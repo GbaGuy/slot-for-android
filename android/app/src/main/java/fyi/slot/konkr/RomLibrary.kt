@@ -311,7 +311,9 @@ internal object RomLibrary {
         if (title.isEmpty()) return null
         val uriText = fileUri.toString()
         // A DS or 3DS game: another app plays it, only its game code is read.
-        val external = Systems.platformFor(extension)?.takeIf { it in Systems.EXTERNAL_PLATFORMS }
+        // A .zip in a Dreamcast or N64 folder is that system's, whole.
+        val external = (if (extension == "zip") Systems.externalForFolder(folder) else null)
+            ?: Systems.platformFor(extension)?.takeIf { it in Systems.EXTERNAL_PLATFORMS }
         if (external != null) {
             val same = old != null && old.optLong("size", -1) == size && old.optLong("modified", -1) == modified
             val code = if (same) old!!.optString("code")
@@ -598,16 +600,16 @@ internal object RomLibrary {
         "atarijaguarcd", "atarist", "atarixe", "atomiswave", "bbcmicro", "c64",
         "cdimono1", "cdtv", "chailove", "channelf", "coco", "colecovision", "consolearcade",
         "cps", "cps1", "cps2", "cps3", "crvision", "daphne", "desktop", "doom", "dos",
-        "dragon32", "dreamcast", "easyrpg", "electron", "emulators", "epic", "fba", "fbneo",
+        "dragon32", "easyrpg", "electron", "emulators", "epic", "fba", "fbneo",
         "fds", "flash", "fm7", "fmtowns", "fpinball", "gamate", "gameandwatch", "gamecom",
         "gc", "gmaster", "gx4000", "intellivision", "j2me", "kodi", "laserdisc",
         "lcdgames", "lowresnx", "lutro", "macintosh", "mame", "mame-advmame",
         "megacd", "megacdjp", "megaduck", "mess", "model2", "model3", "moto", "msx", "msx1",
-        "msx2", "msxturbor", "mugen", "multivision", "n64", "n64dd", "naomi",
+        "msx2", "msxturbor", "mugen", "multivision", "n64dd", "naomi",
         "naomi2", "naomigd", "neogeocd", "neogeocdjp", "ngage",
         "odyssey2", "openbor", "oric", "palm", "pc", "pc88", "pc98", "pcarcade",
         "pcenginecd", "pcfx", "plus4", "ports", "ps2", "ps3",
-        "ps4", "psp", "psvita", "psx", "pv1000", "quake", "samcoupe", "saturn", "saturnjp",
+        "ps4", "psvita", "psx", "pv1000", "quake", "samcoupe", "saturn", "saturnjp",
         "scummvm", "scv", "sega32x", "sega32xjp", "sega32xna", "segacd", "sg-1000",
         "solarus", "spectravideo", "steam", "stv", "supervision", "supracan",
         "switch", "symbian", "tanodragon", "tg-cd", "ti99", "tic80", "to8", "trs-80",

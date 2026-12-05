@@ -125,7 +125,7 @@ pub fn shell_for(cart: &Cart) -> Shell {
     }
     match cart.platform {
         Platform::Gba => gba_shell_for(&cart.code),
-        Platform::Nds | Platform::N3ds | Platform::Apps => DEFAULT_SHELL,
+        Platform::Nds | Platform::N3ds | Platform::Dc | Platform::N64 | Platform::Psp | Platform::Apps => DEFAULT_SHELL,
         Platform::Gb | Platform::Gbc => gb_shell_for(&cart.rom),
         Platform::Nes | Platform::Snes | Platform::Md | Platform::Sms | Platform::Gg
         | Platform::Ngp | Platform::Ws | Platform::Lynx | Platform::Pokemini | Platform::Pico8
@@ -403,7 +403,7 @@ pub const FUN_SWATCHES: &[Swatch] = &[
 pub fn system_swatches(platform: Platform) -> &'static [Swatch] {
     match platform {
         Platform::Gb | Platform::Gbc => GB_SWATCHES,
-        Platform::Gba | Platform::Nds | Platform::N3ds | Platform::Apps => GBA_SWATCHES,
+        Platform::Gba | Platform::Nds | Platform::N3ds | Platform::Dc | Platform::N64 | Platform::Psp | Platform::Apps => GBA_SWATCHES,
         Platform::Nes => NES_SWATCHES,
         Platform::Snes => SNES_SWATCHES,
         Platform::Md => MD_SWATCHES,

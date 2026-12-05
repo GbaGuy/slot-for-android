@@ -32,7 +32,7 @@ pub struct System {
     pub handheld: bool,
 }
 
-pub const SYSTEMS: [System; 18] = [
+pub const SYSTEMS: [System; 21] = [
     System {
         platform: Platform::Gba, name: "Game Boy Advance", dir: "GBA",
         extensions: &["gba"], folders: &["gba"], romm: &["gba"],
@@ -166,6 +166,25 @@ pub const SYSTEMS: [System; 18] = [
         extensions: &["cci", "3ds", "cxi"], folders: &["n3ds", "3ds"], romm: &["3ds"],
         retroachievements: 0, screenscraper: 17,
         cores: [Core::Azahar, Core::FullDex], picture: (400, 480), handheld: false,
+    },
+    // ScreenScraper: Dreamcast 23, Nintendo 64 14, PSP 61.
+    System {
+        platform: Platform::Dc, name: "Dreamcast", dir: "DC",
+        extensions: &["chd", "cdi", "gdi"], folders: &["dc", "dreamcast"], romm: &["dc"],
+        retroachievements: 0, screenscraper: 23,
+        cores: [Core::Flycast, Core::Flycast], picture: (640, 480), handheld: false,
+    },
+    System {
+        platform: Platform::N64, name: "Nintendo 64", dir: "N64",
+        extensions: &["z64", "n64", "v64"], folders: &["n64"], romm: &["n64"],
+        retroachievements: 0, screenscraper: 14,
+        cores: [Core::Mupen64, Core::Mupen64], picture: (640, 480), handheld: false,
+    },
+    System {
+        platform: Platform::Psp, name: "PSP", dir: "PSP",
+        extensions: &["iso", "cso", "pbp"], folders: &["psp"], romm: &["psp"],
+        retroachievements: 0, screenscraper: 61,
+        cores: [Core::Ppsspp, Core::Ppsspp], picture: (480, 272), handheld: false,
     },
     // Not a ROM folder: the Android side lists the installed apps.
     System {

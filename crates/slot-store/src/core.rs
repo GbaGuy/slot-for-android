@@ -50,17 +50,22 @@ pub enum Core {
     Azahar,
     /// An installed Android app, on the Apps shelf: inserting opens it.
     App,
+    /// Flycast (Dreamcast), Mupen64Plus FZ (N64), PPSSPP (PSP): other
+    /// apps, handed the cart's file.
+    Flycast,
+    Mupen64,
+    Ppsspp,
 }
 
 impl Core {
-    pub const ALL: [Core; 26] = [
+    pub const ALL: [Core; 29] = [
         Core::Mgba, Core::Gpsp, Core::Gambatte,
         Core::Fceumm, Core::Nestopia, Core::Snes9x, Core::Bsnes,
         Core::GenesisPlusGx, Core::Picodrive,
         Core::Neopop, Core::Race, Core::Gearsystem, Core::Handy, Core::BeetleLynx,
         Core::BeetleCygne, Core::PokeMini, Core::PokeDaisy, Core::Fake08, Core::Pico8,
         Core::FbNeo, Core::Geolith, Core::BeetlePceFast, Core::BeetlePce,
-        Core::FullDex, Core::Azahar, Core::App,
+        Core::FullDex, Core::Azahar, Core::App, Core::Flycast, Core::Mupen64, Core::Ppsspp,
     ];
 
     /// libretro's own core name: lib{as_str}_libretro.so, and the key
@@ -93,13 +98,16 @@ impl Core {
             Core::FullDex => "fulldex",
             Core::Azahar => "azahar",
             Core::App => "app",
+            Core::Flycast => "flycast",
+            Core::Mupen64 => "mupen64plus",
+            Core::Ppsspp => "ppsspp",
         }
     }
 
     /// Played by another Android app, not a libretro core slot. loads:
     /// inserting the cart hands it to that app (ExternalLaunch.kt).
     pub fn external(self) -> bool {
-        matches!(self, Core::FullDex | Core::Azahar | Core::App)
+        matches!(self, Core::FullDex | Core::Azahar | Core::App | Core::Flycast | Core::Mupen64 | Core::Ppsspp)
     }
 
     pub fn index(self) -> usize {
@@ -148,6 +156,9 @@ impl Core {
             Core::FullDex => "FullDex",
             Core::Azahar => "Azahar",
             Core::App => "App",
+            Core::Flycast => "Flycast",
+            Core::Mupen64 => "Mupen64Plus FZ",
+            Core::Ppsspp => "PPSSPP",
         }
     }
 
@@ -205,7 +216,7 @@ impl Core {
             Core::PokeDaisy => 2,
             // The DS and Apps boards hold one app in both sockets; on the
             // 3DS board Azahar sits first and FullDex second.
-            Core::Azahar | Core::App => 0,
+            Core::Azahar | Core::App | Core::Flycast | Core::Mupen64 | Core::Ppsspp => 0,
             Core::FullDex => 1,
         }
     }

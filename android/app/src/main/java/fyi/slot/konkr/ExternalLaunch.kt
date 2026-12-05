@@ -28,6 +28,17 @@ internal object ExternalLaunch {
     private const val AZAHAR = "io.github.lime3ds.android"
     private const val AZAHAR_ACTIVITY = "org.citra.citra_emu.activities.EmulationActivity"
 
+    /** The emulators handed a cart's file (ACTION_VIEW), as ES-DE starts them. */
+    private val FILE_APPS = mapOf(
+        "azahar" to ComponentName(AZAHAR, AZAHAR_ACTIVITY),
+        "flycast" to ComponentName("com.flycast.emulator", "com.flycast.emulator.MainActivity"),
+        "mupen64plus" to ComponentName("org.mupen64plusae.v3.fzurita.pro",
+            "paulscode.android.mupen64plusae.SplashActivity"),
+        "ppsspp" to ComponentName("org.ppsspp.ppsspp", "org.ppsspp.ppsspp.PpssppActivity"),
+    )
+    private val NAMES = mapOf("fulldex" to "FullDex", "azahar" to "Azahar", "flycast" to "Flycast",
+        "mupen64plus" to "Mupen64Plus FZ", "ppsspp" to "PPSSPP")
+
     /** The game code FullDex starts a game by: a DS cart's header code
      *  (0x0C, "IRBO"), a 3DS cart's title id (NCSD 0x108, 16 hex digits). */
     fun gameCode(platform: String, header: ByteArray): String = when (platform) {
@@ -90,10 +101,11 @@ internal object ExternalLaunch {
             core == "fulldex" && code.isNotEmpty() -> Intent(Intent.ACTION_MAIN)
                 .setComponent(ComponentName(FULLDEX, FULLDEX_ACTIVITY))
                 .putExtra(FULLDEX_GAME, code)
-            // Azahar, or a DS game FullDex has no code for: the file itself.
-            core == "azahar" -> Intent(Intent.ACTION_VIEW, Uri.parse(uri))
-                .setComponent(ComponentName(AZAHAR, AZAHAR_ACTIVITY))
+            // Azahar and the other emulators: the file itself.
+            core in FILE_APPS -> Intent(Intent.ACTION_VIEW, Uri.parse(uri))
+                .setComponent(FILE_APPS.getValue(core))
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            // A DS game FullDex has no code for: whichever app opens it.
             else -> Intent(Intent.ACTION_VIEW, Uri.parse(uri))
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
@@ -102,7 +114,7 @@ internal object ExternalLaunch {
             activity.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (error: Exception) {
             android.util.Log.w(TAG, "External launch failed: $core $uri", error)
-            val app = when (core) { "fulldex" -> "FullDex"; "azahar" -> "Azahar"; else -> "the app" }
+            val app = NAMES[core] ?: "the app"
             Toast.makeText(activity, "Couldn't open $app", Toast.LENGTH_SHORT).show()
         }
     }

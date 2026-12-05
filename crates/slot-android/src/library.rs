@@ -218,7 +218,7 @@ fn colour_swan(shell: ShellChoice, entry: &RomEntry) -> ShellChoice {
 /// A cart's automatic shell, as the shelf gives it when Cart Studio names none.
 fn auto_shell(entry: &RomEntry, platform: Platform) -> Option<ShellChoice> {
     match platform {
-        Platform::Gba | Platform::Nds | Platform::N3ds | Platform::Apps => None,
+        Platform::Gba | Platform::Nds | Platform::N3ds | Platform::Dc | Platform::N64 | Platform::Psp | Platform::Apps => None,
         // The region's mould, a publisher's, and the game's colour.
         Platform::Nes | Platform::Snes | Platform::Md | Platform::Sms | Platform::Gg
         | Platform::Ngp | Platform::Ws | Platform::Lynx | Platform::Pokemini | Platform::Pico8

@@ -28,8 +28,17 @@ internal object Systems {
     /** Played by other apps (Platform::external): FullDex, Azahar, the app itself. */
     const val NDS = "NDS"
     const val N3DS = "N3DS"
+    const val DC = "DC"
+    const val N64 = "N64"
+    const val PSP = "PSP"
     const val APPS = "APPS"
-    val EXTERNAL_PLATFORMS = setOf(NDS, N3DS, APPS)
+    val EXTERNAL_PLATFORMS = setOf(NDS, N3DS, DC, N64, PSP, APPS)
+
+    /** The external system whose folder this is ("DC", "n64"...): its
+     *  .zip files are its carts, handed whole to its app. */
+    fun externalForFolder(folder: String): String? = lower(folder).let { name ->
+        TABLE.firstOrNull { it.platform in EXTERNAL_PLATFORMS && name in it.folders }?.platform
+    }
 
     /** A Neo Geo game is a whole .zip set (FinalBurn Neo reads it by its
      *  name): "zip" is its cartridge extension, the scan's rom_ext. */
@@ -95,6 +104,10 @@ internal object Systems {
         // Other apps play these (ExternalLaunch): FullDex the DS, Azahar the 3DS; Apps are installed apps.
         SystemRow(NDS, listOf("nds"), listOf("nds"), listOf("nds"), 0, 15, listOf("fulldex", "fulldex"), home = true),
         SystemRow(N3DS, listOf("cci", "3ds", "cxi"), listOf("n3ds", "3ds"), listOf("3ds"), 0, 17, listOf("azahar", "fulldex"), home = true),
+        // Flycast the Dreamcast, Mupen64Plus FZ the N64, PPSSPP the PSP.
+        SystemRow(DC, listOf("chd", "cdi", "gdi"), listOf("dc", "dreamcast"), listOf("dc"), 0, 23, listOf("flycast", "flycast"), home = true),
+        SystemRow(N64, listOf("z64", "n64", "v64"), listOf("n64"), listOf("n64"), 0, 14, listOf("mupen64plus", "mupen64plus"), home = true),
+        SystemRow(PSP, listOf("iso", "cso", "pbp"), listOf("psp"), listOf("psp"), 0, 61, listOf("ppsspp", "ppsspp"), home = true),
         SystemRow(APPS, listOf(), listOf(), listOf(), 0, 0, listOf("app", "app"), home = true),
     )
 
@@ -171,6 +184,9 @@ internal object Systems {
         "fulldex" to "FullDex",
         "azahar" to "Azahar",
         "app" to "App",
+        "flycast" to "Flycast",
+        "mupen64plus" to "Mupen64Plus FZ",
+        "ppsspp" to "PPSSPP",
     )
 
     val CORE_FOLDERS: Set<String> = FOLDERS.values.toSet()

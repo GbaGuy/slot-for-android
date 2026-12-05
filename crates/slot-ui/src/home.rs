@@ -67,7 +67,7 @@ impl HomeMould {
             Platform::Pico8 => Some(HomeMould::Pico8),
             Platform::NeoGeo => Some(HomeMould::NeoGeo),
             Platform::Pce => Some(HomeMould::Pce),
-            Platform::Gba | Platform::Gb | Platform::Gbc | Platform::Nds | Platform::N3ds | Platform::Apps => None,
+            Platform::Gba | Platform::Gb | Platform::Gbc | Platform::Nds | Platform::N3ds | Platform::Dc | Platform::N64 | Platform::Psp | Platform::Apps => None,
         }
     }
 
@@ -246,7 +246,7 @@ pub fn home_shell(platform: Platform, stem: &str, region: &str, maker: &str) -> 
         Platform::Pico8 => HomeSystem::Pico8,
         Platform::NeoGeo => HomeSystem::NeoGeo,
         Platform::Pce => HomeSystem::Pce,
-        Platform::Gba | Platform::Gb | Platform::Gbc | Platform::Nds | Platform::N3ds | Platform::Apps => return None,
+        Platform::Gba | Platform::Gb | Platform::Gbc | Platform::Nds | Platform::N3ds | Platform::Dc | Platform::N64 | Platform::Psp | Platform::Apps => return None,
     };
     let (mould, colour, glitter) = home_pick(system, stem, region, maker);
     // Every Pokemon mini cart is clear plastic, its cap frosted.

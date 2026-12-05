@@ -11,7 +11,7 @@ fn every_platform_is_a_shelf_of_its_own() {
     assert_eq!(Platform::ALL, [Platform::Gba, Platform::Gb, Platform::Gbc,
         Platform::Nes, Platform::Snes, Platform::Md, Platform::Sms, Platform::Gg,
         Platform::Ngp, Platform::Ws, Platform::Lynx, Platform::Pokemini, Platform::Pico8,
-        Platform::NeoGeo, Platform::Pce, Platform::Nds, Platform::N3ds, Platform::Apps]);
+        Platform::NeoGeo, Platform::Pce, Platform::Nds, Platform::N3ds, Platform::Dc, Platform::N64, Platform::Psp, Platform::Apps]);
     for (i, p) in Platform::ALL.iter().enumerate() {
         assert!(
             !Platform::ALL[..i].contains(p),

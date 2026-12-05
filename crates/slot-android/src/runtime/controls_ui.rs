@@ -134,7 +134,7 @@ impl Engine {
             Platform::Pico8 => "pico8",
             Platform::NeoGeo => "neogeo", Platform::Pce => "pce",
             // Played by other apps: never asked; filed with the GBA's.
-            Platform::Nds | Platform::N3ds | Platform::Apps => "gba",
+            Platform::Nds | Platform::N3ds | Platform::Dc | Platform::N64 | Platform::Psp | Platform::Apps => "gba",
         }
     }
 

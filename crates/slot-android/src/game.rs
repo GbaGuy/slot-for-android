@@ -1115,7 +1115,7 @@ impl GameSession {
                 core.set_option("pokemini_rumble_lv", "10");
             }
             // Other apps: never loaded as a libretro core.
-            Core::FullDex | Core::Azahar | Core::App => {}
+            Core::FullDex | Core::Azahar | Core::App | Core::Flycast | Core::Mupen64 | Core::Ppsspp => {}
         }
         // The 3.0 systems' own options from Settings > Systems (sprite
         // limit, language, palettes, the Pokemon mini's LCD).
