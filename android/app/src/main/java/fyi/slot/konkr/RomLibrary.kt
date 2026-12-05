@@ -316,9 +316,9 @@ internal object RomLibrary {
         val external = (if (extension == "zip" || extension == "chd") Systems.externalForFolder(folder) else null)
             ?: Systems.platformFor(extension)?.takeIf { it in Systems.EXTERNAL_PLATFORMS }
         if (external != null) {
-            // A 3DS code saved before slot. read the product code (a 16-digit title id) is read again.
+            // A 3DS code saved as a product code (4 letters) is read again: its title id.
             val same = old != null && old.optLong("size", -1) == size && old.optLong("modified", -1) == modified &&
-                !(external == Systems.N3DS && old.optString("code").length != 4)
+                !(external == Systems.N3DS && old.optString("code").length != 16)
             val code = if (same) old!!.optString("code")
                 else ExternalLaunch.gameCode(external, cartridgeHeader(context, fileUri, ExternalLaunch.HEADER_BYTES))
             return ReadEntry(JSONObject()

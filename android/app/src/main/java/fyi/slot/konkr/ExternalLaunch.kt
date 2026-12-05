@@ -41,20 +41,21 @@ internal object ExternalLaunch {
         "mupen64plus" to "Mupen64Plus FZ", "ppsspp" to "PPSSPP")
 
     /** The game code FullDex starts a game by: a DS cart's header code
-     *  (0x0C, "IRBO"), a 3DS cart's product code (its first partition's
-     *  NCCH header, "CTR-P-ECLA" at 0x1150: "ECLA"), as FullDex's --game takes. */
+     *  (0x0C, "IRBO"), a 3DS cart's title id (NCSD 0x108, 16 hex digits).
+     *  FullDex's own --game loads a 3DS game as a DS one (all 2 GB in
+     *  memory): slot.'s FullDex (cores/fulldex/) starts a title id as its
+     *  own Play does. */
     fun gameCode(platform: String, header: ByteArray): String = when (platform) {
-        Systems.NDS -> if (header.size >= 0x10) code4(String(header, 0x0C, 4, Charsets.US_ASCII)) else ""
-        Systems.N3DS -> if (header.size >= 0x1160 && String(header, 0x100, 4, Charsets.US_ASCII) == "NCSD" &&
-            String(header, 0x1150, 6, Charsets.US_ASCII) == "CTR-P-") code4(String(header, 0x1156, 4, Charsets.US_ASCII))
+        Systems.NDS -> if (header.size >= 0x10) String(header, 0x0C, 4, Charsets.US_ASCII)
+            .takeIf { code -> code.all { it in 'A'..'Z' || it in '0'..'9' } } ?: "" else ""
+        Systems.N3DS -> if (header.size >= 0x110 && String(header, 0x100, 4, Charsets.US_ASCII) == "NCSD")
+            (7 downTo 0).joinToString("") { "%02X".format(Locale.ROOT, header[0x108 + it].toInt() and 0xff) }
         else ""
         else -> ""
     }
 
-    private fun code4(code: String) = code.takeIf { c -> c.all { it in 'A'..'Z' || it in '0'..'9' } } ?: ""
-
     /** Header bytes gameCode needs. */
-    const val HEADER_BYTES = 0x1160
+    const val HEADER_BYTES = 0x110
 
     /** The Apps shelf: every launcher app but slot. itself, its icon as
      *  the cart's label (Labels/<fnv of "apps/<package>">.png, as the native
@@ -120,11 +121,6 @@ internal object ExternalLaunch {
         val intent = when {
             uri.startsWith(APP_SCHEME) ->
                 activity.packageManager.getLaunchIntentForPackage(uri.removePrefix(APP_SCHEME))
-            // FullDex's --game loads a 3DS game as a DS one, all 2 GB of it
-            // in memory (killed on a 2.5 GB device): a 3DS game opens its
-            // list instead, the last game played ready to Play.
-            core == "fulldex" && Systems.platformFor(uri.substringAfterLast('.')) == Systems.N3DS ->
-                Intent(Intent.ACTION_MAIN).setComponent(ComponentName(FULLDEX, FULLDEX_ACTIVITY))
             core == "fulldex" && code.isNotEmpty() -> Intent(Intent.ACTION_MAIN)
                 .setComponent(ComponentName(FULLDEX, FULLDEX_ACTIVITY))
                 .putExtra(FULLDEX_GAME, code)
