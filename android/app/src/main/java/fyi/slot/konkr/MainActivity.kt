@@ -3711,6 +3711,8 @@ class MainActivity : Activity() {
                     }
                     // PICO-8 carts carry their labels: no network needed.
                     Pico8Labels.fill(applicationContext, shouldContinue = keepGoing, onSaved = savedLabel)
+                    // DS, 3DS, N64, PSP and Dreamcast carts: libretro's box art by name.
+                    ExternalBoxArt.fill(applicationContext, shouldContinue = keepGoing, onSaved = savedLabel)
                     HomeCartLabels.announce(applicationContext)
                     if (!autoLabelsOwnPassDone) {
                         // Both catalogue families precede slow external fallback.
