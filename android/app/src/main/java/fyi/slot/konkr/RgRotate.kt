@@ -340,6 +340,8 @@ internal class LidCover(
 
     fun close() {
         if (closed) return
+        // The lid service locks it and shows the lock screen's clock instead.
+        if (LidSleepService.running) return
         closed = true
         sleepRequested = false
         sleptShut = false

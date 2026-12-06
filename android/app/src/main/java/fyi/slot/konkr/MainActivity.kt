@@ -95,8 +95,6 @@ class MainActivity : Activity() {
         private const val STUDIO_PICTURE_REQUEST = 4712
         private const val PREFS = "slot_konkr_library"
         internal const val PREFS_NAME = PREFS
-        /** slot. has the screen (LidSleepService leaves the lid to LidCover). */
-        @Volatile internal var inFront = false
         private const val ROM_ROOT = "rom_root_uri"
         /** RomM's games reach the shelf in groups this far apart. */
         private const val SILENT_PUBLISH_MS = 2_500L
@@ -5196,7 +5194,6 @@ class MainActivity : Activity() {
 
     private fun suspendForPause() {
         resumed = false
-        inFront = false
         warmedCandidate.set(null)
         uiHandler.removeCallbacks(pulse)
         uiHandler.removeCallbacks(rumblePulse)
@@ -5254,7 +5251,6 @@ class MainActivity : Activity() {
             nativeExternalReturn()
         }
         resumed = true
-        inFront = true
         // The slot. folder: what another handheld changed comes in (B2),
         // out of a game only.
         uiHandler.removeCallbacks(slotFolderPush)
