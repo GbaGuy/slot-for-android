@@ -15,7 +15,7 @@ import java.util.Locale
 
 /**
  * The carts other apps play (Platform::external): the DS (DraStic, when
- * it is picked over melonDS), the 3DS (Azahar, or FullDex) and the Apps
+ * it is picked over melonDS), the 3DS (Azahar, or the PokeDaisy app) and the Apps
  * shelf (installed apps). Inserting one hands it to that app; slot. stays
  * on the shelf behind it.
  */
@@ -23,9 +23,8 @@ internal object ExternalLaunch {
     private const val TAG = "SlotKonkr"
     const val APP_SCHEME = "app://"
 
-    private const val FULLDEX = "io.github.mamesj.pokemonds"
-    private const val FULLDEX_ACTIVITY = "$FULLDEX.GameActivity"
-    private const val FULLDEX_GAME = "$FULLDEX.GAME"
+    /** PokeDaisy's frontend entry: starts the game at extra "path". */
+    private val POKEDAISY_LAUNCH = ComponentName("com.pokedaisy.app", "com.pokedaisy.app.LaunchActivity")
     private const val AZAHAR = "io.github.lime3ds.android"
     private const val AZAHAR_ACTIVITY = "org.citra.citra_emu.activities.EmulationActivity"
 
@@ -37,14 +36,11 @@ internal object ExternalLaunch {
             "paulscode.android.mupen64plusae.SplashActivity"),
         "ppsspp" to ComponentName("org.ppsspp.ppsspp", "org.ppsspp.ppsspp.PpssppActivity"),
     )
-    private val NAMES = mapOf("fulldex" to "FullDex", "drastic" to "DraStic", "azahar" to "Azahar", "flycast" to "Flycast",
+    private val NAMES = mapOf("pokedaisy_3ds" to "PokeDaisy", "pokedaisy" to "PokeDaisy", "drastic" to "DraStic", "azahar" to "Azahar", "flycast" to "Flycast",
         "mupen64plus" to "Mupen64Plus FZ", "ppsspp" to "PPSSPP")
 
-    /** The game code FullDex starts a game by: a DS cart's header code
-     *  (0x0C, "IRBO"), a 3DS cart's title id (NCSD 0x108, 16 hex digits).
-     *  FullDex's own --game loads a 3DS game as a DS one (all 2 GB in
-     *  memory): slot.'s FullDex (cores/fulldex/) starts a title id as its
-     *  own Play does. */
+    /** A cart's game code: a DS cart's header code (0x0C, "IRBO"), a 3DS
+     *  cart's title id (NCSD 0x108, 16 hex digits). */
     fun gameCode(platform: String, header: ByteArray): String = when (platform) {
         Systems.NDS -> if (header.size >= 0x10) String(header, 0x0C, 4, Charsets.US_ASCII)
             .takeIf { code -> code.all { it in 'A'..'Z' || it in '0'..'9' } } ?: "" else ""
@@ -121,9 +117,11 @@ internal object ExternalLaunch {
         val intent = when {
             uri.startsWith(APP_SCHEME) ->
                 activity.packageManager.getLaunchIntentForPackage(uri.removePrefix(APP_SCHEME))
-            core == "fulldex" && code.isNotEmpty() -> Intent(Intent.ACTION_MAIN)
-                .setComponent(ComponentName(FULLDEX, FULLDEX_ACTIVITY))
-                .putExtra(FULLDEX_GAME, code)
+            // PokeDaisy (All files access) reads the file by its path: its
+            // 3DS chip, and its GB/GBC/GBA chip (the app, not slot.'s core).
+            core == "pokedaisy_3ds" || core == "pokedaisy" -> filePath(Uri.parse(uri))?.let { path ->
+                Intent().setComponent(POKEDAISY_LAUNCH).putExtra("path", path)
+            }
             // DraStic takes a file path (GAMEPATH), as ES-DE starts it.
             core == "drastic" -> filePath(Uri.parse(uri))?.let { path ->
                 Intent(Intent.ACTION_VIEW)
@@ -144,7 +142,10 @@ internal object ExternalLaunch {
             // back to slot., recreated if Android killed it for the memory.
             // An installed app keeps its own task (its launch intent's).
             if (uri.startsWith(APP_SCHEME)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            activity.startActivity(intent)
+            // The cart's insert is the animation: none from Android on top.
+            intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            activity.startActivity(intent, android.app.ActivityOptions.makeCustomAnimation(activity, 0, 0).toBundle())
+            @Suppress("DEPRECATION") activity.overridePendingTransition(0, 0)
         } catch (error: Exception) {
             android.util.Log.w(TAG, "External launch failed: $core $uri", error)
             val app = NAMES[core] ?: "the app"

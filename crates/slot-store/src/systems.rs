@@ -165,7 +165,7 @@ pub const SYSTEMS: [System; 21] = [
         platform: Platform::N3ds, name: "Nintendo 3DS", dir: "N3DS",
         extensions: &["cci", "3ds", "cxi"], folders: &["n3ds", "3ds"], romm: &["3ds"],
         retroachievements: 0, screenscraper: 17,
-        cores: [Core::Azahar, Core::FullDex], picture: (400, 480), handheld: false,
+        cores: [Core::Azahar, Core::PokeDaisy3ds], picture: (400, 480), handheld: false,
     },
     // ScreenScraper: Dreamcast 23, Nintendo 64 14, PSP 61.
     System {

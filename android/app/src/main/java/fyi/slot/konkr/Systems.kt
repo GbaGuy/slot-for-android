@@ -101,9 +101,9 @@ internal object Systems {
         SystemRow(NEOGEO, listOf("zip", "neo"), listOf("neogeo"), listOf("neogeoaes", "neogeomvs", "neo-geo", "neogeo"), 27, 142, listOf("fbneo", "geolith"), home = true),
         // PC Engine, TurboGrafx-16 and SuperGrafx on one shelf; a .sgx always on Beetle PCE.
         SystemRow(PCE, listOf("pce", "sgx"), listOf("pcengine", "tg16", "supergrafx"), listOf("turbografx16--1", "pc-engine", "pcengine", "tg16", "supergrafx"), 8, 31, listOf("mednafen_pce_fast", "mednafen_pce"), home = true),
-        // melonDS (in slot.) or DraStic the DS, Azahar or FullDex the 3DS (ExternalLaunch); Apps are installed apps.
+        // melonDS (in slot.) or DraStic the DS, Azahar or the PokeDaisy app the 3DS (ExternalLaunch); Apps are installed apps.
         SystemRow(NDS, listOf("nds"), listOf("nds"), listOf("nds"), 0, 15, listOf("melonds", "drastic"), home = true),
-        SystemRow(N3DS, listOf("cci", "3ds", "cxi"), listOf("n3ds", "3ds"), listOf("3ds"), 0, 17, listOf("azahar", "fulldex"), home = true),
+        SystemRow(N3DS, listOf("cci", "3ds", "cxi"), listOf("n3ds", "3ds"), listOf("3ds"), 0, 17, listOf("azahar", "pokedaisy_3ds"), home = true),
         // Flycast the Dreamcast, Mupen64Plus FZ the N64, PPSSPP the PSP.
         SystemRow(DC, listOf("chd", "cdi", "gdi"), listOf("dc", "dreamcast"), listOf("dc"), 0, 23, listOf("flycast", "flycast"), home = true),
         SystemRow(N64, listOf("z64", "n64", "v64"), listOf("n64"), listOf("n64"), 0, 14, listOf("mupen64plus", "mupen64plus"), home = true),
@@ -182,7 +182,7 @@ internal object Systems {
         "mednafen_pce_fast" to "Beetle PCE Fast",
         "mednafen_pce" to "Beetle PCE",
         "melonds" to "melonDS",
-        "fulldex" to "FullDex",
+        "pokedaisy_3ds" to "PokeDaisy 3DS",
         "drastic" to "DraStic",
         "azahar" to "Azahar",
         "app" to "App",

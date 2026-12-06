@@ -5760,16 +5760,19 @@ impl Engine {
                             set_message(crate::pico8::MISSING.to_string());
                         }
                         // A DS, 3DS or Apps cart: handed to its app, the shelf
-                        // stays. A DS cart on melonDS goes in as any other.
+                        // stays. A DS cart on melonDS goes in as any other. A
+                        // Pokemon cart on the PokeDaisy chip goes to the
+                        // PokeDaisy app, to play as the app does.
                         96 if !self.inserted && self.shelves[self.active].carts
                             .get(self.shelves[self.active].index)
-                            .is_some_and(|cart| cart.platform.external())
-                            && self.selected_emulation_core().external() => {
+                            .is_some_and(|cart| cart.platform.external()
+                                || Core::pokedaisy_system(cart.platform))
+                            && matches!(self.selected_emulation_core(), core if core.external() || core == Core::PokeDaisy) => {
                             let cart = &self.shelves[self.active].carts[self.shelves[self.active].index];
                             let uri = cart.rom.to_string_lossy().into_owned();
                             let core = PATHS.lock().unwrap_or_else(|e| e.into_inner()).as_ref()
                                 .map(|(storage, _)| core_selection::selected_for(storage, &uri, cart.platform))
-                                .filter(|core| core.external())
+                                .filter(|core| core.external() || *core == Core::PokeDaisy)
                                 .unwrap_or_else(|| Core::primary_for(cart.platform));
                             self.pending_external =
                                 Some(format!("{}\n{}\n{}", core.as_str(), cart.code, uri));
@@ -5980,7 +5983,7 @@ impl Engine {
         let paths = PATHS.lock().unwrap_or_else(|e| e.into_inner()).clone();
         if let Some((storage, library)) = paths {
             let core_file = library.join(format!("lib{}_libretro.so", core.as_str()));
-            // An app chip (FullDex, DraStic...) has no libretro file here.
+            // An app chip (PokeDaisy 3DS, DraStic...) has no libretro file here.
             if !core.external() && !core_file.is_file() {
                 set_message(format!("{} isn't installed.", core.text()));
             } else if core == Core::Pico8 && !crate::pico8::installed(&storage) {

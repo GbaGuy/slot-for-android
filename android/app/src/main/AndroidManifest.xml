@@ -84,6 +84,17 @@
                 <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
             </intent-filter>
         </receiver>
+        <!-- RG Rotate: the lid sleeps the Rotate over other apps too (LidSleepService). -->
+        <service android:name=".LidSleepService"
+            android:exported="false"
+            android:label="slot. lid sleep"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice"
+                android:resource="@xml/slot_lid_sleep" />
+        </service>
         <activity android:name=".AppsActivity"
             android:exported="false"
             android:screenOrientation="behind" />

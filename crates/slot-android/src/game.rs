@@ -1125,7 +1125,7 @@ impl GameSession {
                 core.set_option("melonds_touch_mode", "Touch");
                 core.set_option("melonds_jit_enable", "enabled");
             }
-            Core::FullDex | Core::Drastic | Core::Azahar | Core::App | Core::Flycast | Core::Mupen64 | Core::Ppsspp => {}
+            Core::PokeDaisy3ds | Core::Drastic | Core::Azahar | Core::App | Core::Flycast | Core::Mupen64 | Core::Ppsspp => {}
         }
         // The 3.0 systems' own options from Settings > Systems (sprite
         // limit, language, palettes, the Pokemon mini's LCD).

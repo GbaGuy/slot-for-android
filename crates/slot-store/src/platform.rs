@@ -32,7 +32,7 @@ pub enum Platform {
     Pce,
     /// Nintendo DS: played by melonDS in slot., or in DraStic.
     Nds,
-    /// Nintendo 3DS: played in Azahar or FullDex, other apps.
+    /// Nintendo 3DS: played in Azahar or PokeDaisy, other apps.
     N3ds,
     /// Dreamcast: played in Flycast, another app.
     Dc,

@@ -45,9 +45,9 @@ pub enum Core {
     BeetlePce,
     /// melonDS (libretro/melonds, GPL-3.0): the Nintendo DS, in slot.
     Melonds,
-    /// FullDex (mamesj/fulldex), another app: the 3DS Pokemon games,
-    /// started by their title id. slot. runs no core for it.
-    FullDex,
+    /// The PokeDaisy app (com.pokedaisy.app), the 3DS board's second
+    /// chip: handed the cart's path. slot. runs no core for it.
+    PokeDaisy3ds,
     /// DraStic, the DS emulator app: the DS board's second chip, handed
     /// the cart's path.
     Drastic,
@@ -70,7 +70,7 @@ impl Core {
         Core::Neopop, Core::Race, Core::Gearsystem, Core::Handy, Core::BeetleLynx,
         Core::BeetleCygne, Core::PokeMini, Core::PokeDaisy, Core::Fake08, Core::Pico8,
         Core::FbNeo, Core::Geolith, Core::BeetlePceFast, Core::BeetlePce,
-        Core::Melonds, Core::FullDex, Core::Azahar, Core::App, Core::Flycast, Core::Mupen64, Core::Ppsspp,
+        Core::Melonds, Core::PokeDaisy3ds, Core::Azahar, Core::App, Core::Flycast, Core::Mupen64, Core::Ppsspp,
         Core::Drastic,
     ];
 
@@ -102,7 +102,7 @@ impl Core {
             Core::BeetlePceFast => "mednafen_pce_fast",
             Core::BeetlePce => "mednafen_pce",
             Core::Melonds => "melonds",
-            Core::FullDex => "fulldex",
+            Core::PokeDaisy3ds => "pokedaisy_3ds",
             Core::Drastic => "drastic",
             Core::Azahar => "azahar",
             Core::App => "app",
@@ -115,7 +115,7 @@ impl Core {
     /// Played by another Android app, not a libretro core slot. loads:
     /// inserting the cart hands it to that app (ExternalLaunch.kt).
     pub fn external(self) -> bool {
-        matches!(self, Core::FullDex | Core::Drastic | Core::Azahar | Core::App | Core::Flycast | Core::Mupen64 | Core::Ppsspp)
+        matches!(self, Core::PokeDaisy3ds | Core::Drastic | Core::Azahar | Core::App | Core::Flycast | Core::Mupen64 | Core::Ppsspp)
     }
 
     pub fn index(self) -> usize {
@@ -162,7 +162,7 @@ impl Core {
             Core::BeetlePceFast => "Beetle PCE Fast",
             Core::BeetlePce => "Beetle PCE",
             Core::Melonds => "melonDS",
-            Core::FullDex => "FullDex",
+            Core::PokeDaisy3ds => "PokeDaisy 3DS",
             Core::Drastic => "DraStic",
             Core::Azahar => "Azahar",
             Core::App => "App",
@@ -177,6 +177,7 @@ impl Core {
     pub fn chip_text(self) -> &'static str {
         match self {
             Core::FbNeo => "FBNeo",
+            Core::PokeDaisy3ds => "PokeDaisy",
             other => other.text(),
         }
     }
@@ -225,9 +226,9 @@ impl Core {
             | Core::Geolith | Core::BeetlePce => 1,
             Core::PokeDaisy => 2,
             // The DS board: melonDS, then DraStic; the 3DS board: Azahar,
-            // then FullDex; the others hold one app in both sockets.
+            // then PokeDaisy; the others hold one app in both sockets.
             Core::Melonds | Core::Azahar | Core::App | Core::Flycast | Core::Mupen64 | Core::Ppsspp => 0,
-            Core::Drastic | Core::FullDex => 1,
+            Core::Drastic | Core::PokeDaisy3ds => 1,
         }
     }
 
