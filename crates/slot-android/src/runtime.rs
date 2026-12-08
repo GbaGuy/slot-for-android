@@ -154,6 +154,9 @@ enum Input {
 
 static INPUT: Mutex<VecDeque<Input>> = Mutex::new(VecDeque::new());
 static REQUEST: Mutex<Option<String>> = Mutex::new(None);
+/// A cart another app plays (Platform::external), waiting for Android:
+/// "core\ncode\nuri" (MainActivity.launchExternal). slot. stays on the shelf.
+static EXTERNAL_LAUNCH: Mutex<Option<String>> = Mutex::new(None);
 // The core the requested cart boots on, as its platform resolves it: Android
 // names the save folder from it before the ROM is opened.
 static LAUNCH_CORE: Mutex<Option<(String, Core)>> = Mutex::new(None);
@@ -837,6 +840,16 @@ const RECENTS_RACK: usize = Platform::ALL.len();
 const FAVORITES_RACK: usize = RECENTS_RACK + 1;
 /// The 3.0 test shelf (3.0.0-cartes1), after Library > RomM's rack.
 const TEST_RACK: usize = Platform::ALL.len() + 4;
+/// The Moemon hacks of every system, on a rack of their own (is_moemon).
+const MOEMON_RACK: usize = TEST_RACK + 1;
+/// The racks drawn from the library: every system's, GBA Video, Moemon.
+fn library_racks() -> impl Iterator<Item = usize> {
+    (0..Platform::ALL.len()).chain([carousel_delete::VIDEO_RACK, MOEMON_RACK])
+}
+/// A Moemon hack, by its file's name: kept off its system's shelf.
+fn is_moemon(cart: &slot_store::Cart) -> bool {
+    cart.stem.to_ascii_lowercase().contains("moemon")
+}
 
 /// The 3.0 test shelf's carts (3.0.0-cartes1). Every 3.0 system has real
 /// carts since 3.0.0-lynxmini1, so the shelf is empty and Interface no
@@ -1360,7 +1373,7 @@ fn setting_face(key: usize, settings: &Settings, scoped: &Settings,
 /// shelf, behind the GBA's, as slot. original 1.15), each with its
 /// app-private label path.
 fn library_carts(library: Option<&[RomEntry]>, root: Option<&std::path::Path>)
-    -> (Vec<Vec<slot_store::Cart>>, Vec<slot_store::Cart>)
+    -> (Vec<Vec<slot_store::Cart>>, Vec<slot_store::Cart>, Vec<slot_store::Cart>)
 {
     let mut grouped = library.map(|entries| {
         if let Some(root) = root {
@@ -1371,8 +1384,15 @@ fn library_carts(library: Option<&[RomEntry]>, root: Option<&std::path::Path>)
         std::mem::take(&mut grouped[Platform::Gba as usize]).into_iter()
             .partition(carousel_delete::is_gba_video);
     grouped[Platform::Gba as usize] = gba;
+    let mut moemon = Vec::new();
+    for carts in grouped.iter_mut() {
+        let (hacks, rest): (Vec<_>, Vec<_>) = std::mem::take(carts).into_iter().partition(is_moemon);
+        *carts = rest;
+        moemon.extend(hacks);
+    }
     let mut systems: Vec<Vec<slot_store::Cart>> = grouped.into_iter().collect();
     systems.push(video);
+    systems.push(moemon);
     if let Some(root) = root {
         // Labels by each game's portable name (2.5); a 2.4 label, named by
         // the Android address, is carried over. One listing of the folder
@@ -1408,8 +1428,9 @@ fn library_carts(library: Option<&[RomEntry]>, root: Option<&std::path::Path>)
             systems[Platform::Pico8 as usize].insert(0, splore);
         }
     }
+    let moemon = systems.pop().unwrap_or_default();
     let video = systems.pop().unwrap_or_default();
-    (systems, video)
+    (systems, video, moemon)
 }
 
 /// Simpletex's paper (slot.'s own, restored in 2.1.2) and Dot Matrix's
@@ -1632,6 +1653,12 @@ struct Engine {
     // Original slot. 300ms/6px refusal shake; shelf visuals only.
     refusal: Option<slot_ui::Refusal>,
     insert_started: Option<Instant>,
+    /// A DS, 3DS or Apps cart going in: its "core\ncode\nuri" request,
+    /// handed to its app once the cart has seated (INSERT_S).
+    pending_external: Option<String>,
+    /// That cart's app was started: the cart stays seated behind it and
+    /// comes out when slot. is back (nativePresentationResume).
+    pub(crate) external_out: bool,
     screen_power: f32,
     exiting_screen: bool,
     eject_hold_remaining: f32,
@@ -2044,6 +2071,7 @@ struct Engine {
     recents_platform_face: Printed,
     favorites_platform_face: Printed,
     video_platform_face: Printed,
+    moemon_platform_face: Printed,
     test_platform_face: Printed,
     focus_seen: Option<(usize, String)>,
     focus_dirty_since: Option<Instant>,
@@ -2253,7 +2281,7 @@ impl Engine {
         let mut shelves = Vec::new();
 
         // First-run empty shelf: never synthesize fake demo cartridges.
-        let (systems, video_carts) = library_carts(library, visuals_root.as_deref());
+        let (systems, video_carts, moemon_carts) = library_carts(library, visuals_root.as_deref());
         for carts in systems { shelves.push(Shelf::new_by_title(carts)); }
         // The rack following all supported systems mirrors ten recent ROMs.
         // Do not modify the system shelves or their ROM roots.
@@ -2261,7 +2289,7 @@ impl Engine {
             .unwrap_or_default();
         let system_carts: Vec<&[slot_store::Cart]> = shelves.iter()
             .take(Platform::ALL.len()).map(|shelf| shelf.carts.as_slice())
-            .chain(std::iter::once(video_carts.as_slice())).collect();
+            .chain([video_carts.as_slice(), moemon_carts.as_slice()]).collect();
         let recent_carts=crate::recents::carts(&recent_ids, &system_carts);
         shelves.push(Shelf::new(if settings.show_recents {
             recent_carts
@@ -2272,7 +2300,7 @@ impl Engine {
             .unwrap_or_default();
         let system_carts: Vec<&[slot_store::Cart]> = shelves.iter()
             .take(Platform::ALL.len()).map(|shelf| shelf.carts.as_slice())
-            .chain(std::iter::once(video_carts.as_slice())).collect();
+            .chain([video_carts.as_slice(), moemon_carts.as_slice()]).collect();
         let favorite_carts=crate::favorites::carts(&favorite_ids, &system_carts);
         shelves.push(Shelf::new_by_title(favorite_carts));
         debug_assert_eq!(shelves.len(), VIDEO_RACK);
@@ -2282,6 +2310,8 @@ impl Engine {
         shelves.push(Shelf::new(Vec::new()));
         debug_assert_eq!(shelves.len(), TEST_RACK);
         shelves.push(Shelf::new(if settings.test_shelf { test_carts() } else { Vec::new() }));
+        debug_assert_eq!(shelves.len(), MOEMON_RACK);
+        shelves.push(Shelf::new_by_title(moemon_carts));
 
         // Original Slot names, not abbreviations: Game Boy Advance,
         // Game Boy, Game Boy Color. Keep the existing 3x antialiased 16px
@@ -2304,6 +2334,8 @@ impl Engine {
             favorites_label.w);
         let video_label=platform_name_face("Game Boy Advance Video");
         let video_platform_face=Printed::new(gpu.create_face(&video_label), video_label.w);
+        let moemon_label=platform_name_face("Moemon");
+        let moemon_platform_face=Printed::new(gpu.create_face(&moemon_label), moemon_label.w);
         let test_label=platform_name_face("3.0 TEST");
         let test_platform_face=Printed::new(gpu.create_face(&test_label), test_label.w);
 
@@ -2598,6 +2630,8 @@ impl Engine {
             progress: 0.0,
             refusal: None,
             insert_started: None,
+            pending_external: None,
+            external_out: false,
             screen_power: 0.0,
             exiting_screen: false,
             eject_hold_remaining: 0.0,
@@ -2867,6 +2901,7 @@ impl Engine {
             recents_platform_face,
             favorites_platform_face,
             video_platform_face,
+            moemon_platform_face,
             test_platform_face,
             focus_seen: None,
             focus_dirty_since: None,
@@ -5748,6 +5783,34 @@ impl Engine {
                                 .is_some_and(|(storage, _)| crate::pico8::installed(storage)) => {
                             set_message(crate::pico8::MISSING.to_string());
                         }
+                        // A DS, 3DS or Apps cart: handed to its app, the shelf
+                        // stays. A DS cart on melonDS goes in as any other. A
+                        // Pokemon cart on the PokeDaisy chip goes to the
+                        // PokeDaisy app, to play as the app does.
+                        96 if !self.inserted && self.shelves[self.active].carts
+                            .get(self.shelves[self.active].index)
+                            .is_some_and(|cart| cart.platform.external()
+                                || Core::pokedaisy_system(cart.platform))
+                            && matches!(self.selected_emulation_core(), core if core.external() || core == Core::PokeDaisy) => {
+                            let cart = &self.shelves[self.active].carts[self.shelves[self.active].index];
+                            let uri = cart.rom.to_string_lossy().into_owned();
+                            let core = PATHS.lock().unwrap_or_else(|e| e.into_inner()).as_ref()
+                                .map(|(storage, _)| core_selection::selected_for(storage, &uri, cart.platform))
+                                .filter(|core| core.external() || *core == Core::PokeDaisy)
+                                .unwrap_or_else(|| Core::primary_for(cart.platform));
+                            self.pending_external =
+                                Some(format!("{}\n{}\n{}", core.as_str(), cart.code, uri));
+                            // It goes in as a cart does: the insert (and its
+                            // click), and onto Recents.
+                            self.inserted = true;
+                            self.prepared_rom = None;
+                            self.pending_game = None; self.screen_ready = None;
+                            self.insert_started = Some(Instant::now());
+                            if cart.platform != Platform::Apps {
+                                self.record_recent();
+                            }
+                            return;
+                        }
                         96 if !self.inserted && !self.shelves[self.active].carts.is_empty() => {
                             self.load_selected_emulation();
                             self.inserted = true;
@@ -5794,6 +5857,8 @@ impl Engine {
                             self.prepared_rom = None;
                             self.pending_game = None; self.screen_ready = None;
                             self.requested_uri = None;
+                            self.pending_external = None;
+                            self.external_out = false;
                                         *REQUEST.lock().unwrap_or_else(|e| e.into_inner()) = None;
                             return;
                         }
@@ -5942,7 +6007,8 @@ impl Engine {
         let paths = PATHS.lock().unwrap_or_else(|e| e.into_inner()).clone();
         if let Some((storage, library)) = paths {
             let core_file = library.join(format!("lib{}_libretro.so", core.as_str()));
-            if !core_file.is_file() {
+            // An app chip (PokeDaisy 3DS, DraStic...) has no libretro file here.
+            if !core.external() && !core_file.is_file() {
                 set_message(format!("{} isn't installed.", core.text()));
             } else if core == Core::Pico8 && !crate::pico8::installed(&storage) {
                 set_message(crate::pico8::MISSING.to_string());
@@ -6902,6 +6968,8 @@ impl Engine {
         // is that whole screen too (issue #140, 2026-11-29).
         let fits=!video_mode::sizes_offered(platform,panel);
         match (platform,bezel) {
+            // Played by other apps: no Settings rows.
+            (Platform::Nds|Platform::N3ds|Platform::Dc|Platform::N64|Platform::Psp|Platform::Apps,_)=>&[],
             (Platform::Snes|Platform::Md|Platform::Ws|Platform::Lynx,false) if fits=>&[124],
             (Platform::Snes|Platform::Md|Platform::Ws|Platform::Lynx,true) if fits=>&[124,90],
             // The Pokemon mini has no Shader: its LCD Filter is the core's
@@ -6951,6 +7019,8 @@ impl Engine {
         let bezel=video_mode::bezel_offered(platform,panel);
         let fits=!video_mode::sizes_offered(platform,panel);
         match (platform,bezel) {
+            // Played by other apps: no Settings rows.
+            (Platform::Nds|Platform::N3ds|Platform::Dc|Platform::N64|Platform::Psp|Platform::Apps,_)=>&[],
             (Platform::Snes,false) if fits=>&[48],
             (Platform::Md,false) if fits=>&[49],
             (Platform::Snes,true) if fits=>&[48,45],
@@ -7225,6 +7295,8 @@ impl Engine {
         let fits=!video_mode::sizes_offered(platform,panel);
         let bezel=video_mode::bezel_offered(platform,panel);
         match (platform,fits,bezel) {
+            // Played by other apps: no Settings rows.
+            (Platform::Nds|Platform::N3ds|Platform::Dc|Platform::N64|Platform::Psp|Platform::Apps,_,_)=>&[],
             (Platform::Gba,true,_)=>&[118,34,29],
             (Platform::Gba,false,false)=>&[118,120,34,29],
             (Platform::Gba,false,true)=>&[118,120,34,29,90],
@@ -7272,6 +7344,8 @@ impl Engine {
         let fits=!video_mode::sizes_offered(platform,panel);
         let bezel=video_mode::bezel_offered(platform,panel);
         match (platform,fits,bezel) {
+            // Played by other apps: no Settings rows.
+            (Platform::Nds|Platform::N3ds|Platform::Dc|Platform::N64|Platform::Psp|Platform::Apps,_,_)=>&[],
             (Platform::Gba,true,_)=>&[29,0,22],
             (Platform::Gba,false,false)=>&[29,SCREEN_SIZE_KEY,0,22],
             (Platform::Gba,false,true)=>&[29,SCREEN_SIZE_KEY,0,22,25],
@@ -7363,7 +7437,7 @@ impl Engine {
         let core=if self.default_cores[at]==Core::primary_for(platform) {
             Core::alternate_for(platform)
         } else { Core::primary_for(platform) };
-        if !library.join(format!("lib{}_libretro.so", core.as_str())).is_file() {
+        if !core.external() && !library.join(format!("lib{}_libretro.so", core.as_str())).is_file() {
             set_message(format!("{} isn't installed.", core.text()));
             return;
         }
@@ -7928,8 +8002,7 @@ impl Engine {
     /// Every system's carts, GBA Video's included (Recents and Favorites
     /// draw from them).
     fn system_carts(&self) -> Vec<&[slot_store::Cart]> {
-        self.shelves.iter().take(Platform::ALL.len())
-            .chain(self.shelves.get(VIDEO_RACK))
+        library_racks().filter_map(|rack| self.shelves.get(rack))
             .map(|shelf| shelf.carts.as_slice()).collect()
     }
     fn toggle_favorite(&mut self) {
@@ -7948,22 +8021,21 @@ impl Engine {
     /// to do (true). False when the same ROMs come with other titles or
     /// shells: the caller then builds everything again.
     pub(super) fn update_library(&mut self, version: u64, library: Option<&[RomEntry]>) -> bool {
-        let (systems, video) = library_carts(library, Self::recents_root().as_deref());
+        let (systems, video, moemon) = library_carts(library, Self::recents_root().as_deref());
         let roms = |carts: &mut dyn Iterator<Item = &slot_store::Cart>| {
             let mut roms: Vec<PathBuf> = carts.map(|c| c.rom.clone()).collect();
             roms.sort();
             roms
         };
         let before = roms(&mut self.system_carts().into_iter().flatten());
-        let after = roms(&mut systems.iter().flatten().chain(video.iter()));
-        if self.shelves.len() <= VIDEO_RACK { return false; }
+        let after = roms(&mut systems.iter().flatten().chain(video.iter()).chain(moemon.iter()));
+        if self.shelves.len() <= MOEMON_RACK { return false; }
         if before == after {
             // The very same carts (a library sent again): nothing to do. A
             // rebuild threw every face away for nothing, 5 s on an empty
             // shelf (2.4.1-beta15 log). Other changes (titles, shells) still
             // rebuild, as before.
-            let racks = (0..Platform::ALL.len()).chain(std::iter::once(VIDEO_RACK));
-            let same = racks.zip(systems.iter().chain(std::iter::once(&video)))
+            let same = library_racks().zip(systems.iter().chain([&video, &moemon]))
                 .all(|(rack, carts)| self.shelves[rack].carts == *carts);
             if same {
                 self.library_version = version;
@@ -7971,8 +8043,7 @@ impl Engine {
             }
             return same;
         }
-        let racks = (0..Platform::ALL.len()).chain(std::iter::once(VIDEO_RACK));
-        for (rack, carts) in racks.zip(systems.into_iter().chain(std::iter::once(video))) {
+        for (rack, carts) in library_racks().zip(systems.into_iter().chain([video, moemon])) {
             // A shelf the download left alone keeps its faces being drawn.
             if self.shelves[rack].carts == carts { continue; }
             self.cart_render.invalidate_shelf(rack);
@@ -8386,7 +8457,7 @@ impl Engine {
         let Some(root) = Self::recents_root() else { return };
         let Some(uri) = crate::recents::load(&root).into_iter().next() else { return };
         for (rack, shelf) in self.shelves.iter_mut().enumerate() {
-            if rack >= RECENTS_RACK { break; }
+            if rack >= RECENTS_RACK && rack != MOEMON_RACK { continue; }
             if let Some(i) = shelf.carts.iter().position(|c|
                 crate::favorites::holds(std::slice::from_ref(&uri), c.rom.to_string_lossy().as_ref())) {
                 self.active = rack;
@@ -10451,6 +10522,14 @@ impl Engine {
         // seated until 730ms (or until the core is ready, if later).
         // Use the hold to initialize mGBA/gpSP and restore SRAM/auto-state
         // instead of running this work only AFTER the insertion has ended.
+        // An external cart seated: its app takes over; the cart stays in
+        // until slot. is back (external_out).
+        if self.inserted && self.pending_external.is_some()
+            && self.insert_started.is_some_and(|t| t.elapsed().as_secs_f32() >= INSERT_S)
+        {
+            *EXTERNAL_LAUNCH.lock().unwrap_or_else(|e| e.into_inner()) = self.pending_external.take();
+            self.external_out = true;
+        }
         if self.inserted && self.game.is_none() {
             // Read wall time, not accumulated clipped frame dt: a slow core
             // load must be hidden INSIDE the hold, not added after it.
@@ -11263,6 +11342,7 @@ impl Engine {
                                 RECENTS_RACK=>self.recents_platform_face,
                                 FAVORITES_RACK=>self.favorites_platform_face,
                                 VIDEO_RACK=>self.video_platform_face,
+                                MOEMON_RACK=>self.moemon_platform_face,
                                 TEST_RACK=>self.test_platform_face,
                                 index=>self.platform_faces.get(index).copied()
                                     .unwrap_or(self.test_platform_face),
@@ -11797,7 +11877,7 @@ fn restore_saved_focus(shelves:&mut [Shelf], focus:&crate::selection::Focus)->Op
         shelves[focus.rack].select(index);
         return Some(focus.rack);
     }
-    for rack in (0..Platform::ALL.len()).chain(std::iter::once(VIDEO_RACK)) {
+    for rack in library_racks() {
         if let Some(index)=shelves.get(rack).and_then(|shelf|
             shelf.carts.iter().position(|cart|cart.rom.to_string_lossy()==focus.uri.as_str())) {
             shelves[rack].select(index);

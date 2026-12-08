@@ -1114,6 +1114,18 @@ impl GameSession {
                 // The cart's rumble at RetroArch's level (left unset: 0, none).
                 core.set_option("pokemini_rumble_lv", "10");
             }
+            // Other apps: never loaded as a libretro core.
+            // The DS's two screens stacked (slot.'s DS picture, 256x384),
+            // the finger as the touchscreen (runtime/touch.rs), the JIT.
+            // The game booted directly: without the player's firmware the
+            // generated one only shows white.
+            Core::Melonds => {
+                core.set_option("melonds_boot_directly", "enabled");
+                core.set_option("melonds_screen_layout", "Top/Bottom");
+                core.set_option("melonds_touch_mode", "Touch");
+                core.set_option("melonds_jit_enable", "enabled");
+            }
+            Core::PokeDaisy3ds | Core::Drastic | Core::Azahar | Core::App | Core::Flycast | Core::Mupen64 | Core::Ppsspp => {}
         }
         // The 3.0 systems' own options from Settings > Systems (sprite
         // limit, language, palettes, the Pokemon mini's LCD).

@@ -105,6 +105,7 @@ fn shelf_order(nonempty: impl Fn(usize) -> bool, show_recents: bool) -> Vec<usiz
     for (rack, platform) in Platform::ALL.iter().enumerate() {
         if nonempty(rack) { order.push(rack); }
         if *platform == Platform::Gba && nonempty(VIDEO_RACK) { order.push(VIDEO_RACK); }
+        if *platform == Platform::Nds && nonempty(MOEMON_RACK) { order.push(MOEMON_RACK); }
     }
     order
 }
@@ -1084,6 +1085,12 @@ mod tests {
         assert_eq!(order[order.iter().position(|&r|r==gba).unwrap()+1],VIDEO_RACK);
         assert!(!shelf_order(present,false).contains(&RECENTS_RACK));
         assert!(shelf_order(|_|false,true).is_empty());
+    }
+    #[test]
+    fn moemon_follows_the_ds_shelf() {
+        let nds=Platform::ALL.iter().position(|p|*p==Platform::Nds).unwrap();
+        let order=shelf_order(|r| r==nds || r==MOEMON_RACK, true);
+        assert_eq!(order, vec![nds, MOEMON_RACK]);
     }
     #[test]
     fn the_page_under_the_finger_chooses_its_column() {

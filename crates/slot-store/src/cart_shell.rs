@@ -43,10 +43,19 @@ pub enum Outline {
     /// The Neo Geo AES cart and the HuCard (3.2.0).
     NeoGeo,
     Pce,
+    /// The Nintendo 3DS game card (tools/n3ds-mould).
+    N3ds,
+    /// The DS card, N64 cartridge, UMD and Dreamcast jewel case (tools/console-moulds).
+    Nds,
+    N64,
+    Umd,
+    DcCase,
+    /// An Apps cart: a rounded tile like its launcher icon.
+    App,
 }
 
 impl Outline {
-    pub const NAMES: [(Outline, &'static str); 29] = [
+    pub const NAMES: [(Outline, &'static str); 35] = [
         (Outline::Auto, "auto"),
         (Outline::Notched, "notched"),
         (Outline::Rounded, "rounded"),
@@ -76,6 +85,12 @@ impl Outline {
         (Outline::Pico8, "pico8"),
         (Outline::NeoGeo, "neogeo"),
         (Outline::Pce, "pce"),
+        (Outline::N3ds, "n3ds"),
+        (Outline::Nds, "nds"),
+        (Outline::N64, "n64"),
+        (Outline::Umd, "umd"),
+        (Outline::DcCase, "dc-case"),
+        (Outline::App, "app"),
     ];
 
     pub fn name(self) -> &'static str {
@@ -112,6 +127,12 @@ impl Outline {
             Outline::Pico8 => Some(Platform::Pico8),
             Outline::NeoGeo => Some(Platform::NeoGeo),
             Outline::Pce => Some(Platform::Pce),
+            Outline::N3ds => Some(Platform::N3ds),
+            Outline::Nds => Some(Platform::Nds),
+            Outline::N64 => Some(Platform::N64),
+            Outline::Umd => Some(Platform::Psp),
+            Outline::DcCase => Some(Platform::Dc),
+            Outline::App => Some(Platform::Apps),
         }
     }
 }

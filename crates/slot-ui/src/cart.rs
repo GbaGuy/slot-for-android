@@ -88,7 +88,7 @@ pub fn gb_shell_of(cart: &Cart) -> Option<GbShell> {
     match cart.platform {
         Platform::Gba | Platform::Nes | Platform::Snes | Platform::Md | Platform::Sms | Platform::Gg
         | Platform::Ngp | Platform::Ws | Platform::Lynx | Platform::Pokemini | Platform::Pico8
-        | Platform::NeoGeo | Platform::Pce => None,
+        | Platform::NeoGeo | Platform::Pce | Platform::Nds | Platform::N3ds | Platform::Dc | Platform::N64 | Platform::Psp | Platform::Apps => None,
         Platform::Gb | Platform::Gbc => Some(match cart.shell.map(|c| c.outline) {
             Some(Outline::Notched) => GbShell::Notched,
             Some(Outline::Rounded) => GbShell::Rounded,
@@ -113,11 +113,12 @@ pub fn body_of(cart: &Cart) -> Body {
 /// The shape a system's carts take when nothing picks another.
 pub fn platform_body(platform: Platform) -> Body {
     match platform {
+        // The systems other apps play take the GBA cart's plain shape.
         Platform::Gba => Body::Gba,
         Platform::Gb | Platform::Gbc => Body::Gb(GbShell::Notched),
         Platform::Nes | Platform::Snes | Platform::Md | Platform::Sms | Platform::Gg
         | Platform::Ngp | Platform::Ws | Platform::Lynx | Platform::Pokemini | Platform::Pico8
-        | Platform::NeoGeo | Platform::Pce => {
+        | Platform::NeoGeo | Platform::Pce | Platform::N3ds | Platform::Nds | Platform::Dc | Platform::N64 | Platform::Psp | Platform::Apps => {
             Body::Home(HomeMould::default_for(platform).unwrap_or(HomeMould::Nes))
         }
     }
@@ -338,7 +339,9 @@ fn pico8_label(cart: &Cart, src: &[u8], sw: u32, sh: u32, w: u32, h: u32) -> Opt
 /// Master System front label on the end of a western cart, whose well is
 /// the strip on its top).
 fn label_fits(m: HomeMould, sw: u32, sh: u32) -> bool {
-    if m.index() < HomeMould::NeoGeoPocket.index() || sw == 0 || sh == 0 {
+    // The moulds of the systems other apps play wear any box art, cropped.
+    if m.index() < HomeMould::NeoGeoPocket.index() || m.index() >= HomeMould::N3ds.index()
+        || sw == 0 || sh == 0 {
         return true;
     }
     let (_, _, lw, lh) = m.art().label;
